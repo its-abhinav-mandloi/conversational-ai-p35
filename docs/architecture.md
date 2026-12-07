@@ -38,11 +38,11 @@ flowchart LR
     API -->|handle_turn| ORCH["orchestrator.py (AgriNavigatorOrchestrator)"]
 
     ORCH -->|1. READ: active_crop, pending_clarification, pending_query, history| REPO
-    ORCH -->|2. L6 search(query, crop_filter)| RET["retrieval.py (SemanticRetriever)"]
+    ORCH -->|"2. L6 search(query, crop_filter)"| RET["retrieval.py (SemanticRetriever)"]
     RET -->|load & chunk on init| RAW["data/raw/*.md (6 Permitted Educational Docs)"]
     RET <-->|cosine query / persistent vectors| CHROMA["data/processed/chroma_db (ChromaDB)"]
 
-    ORCH -->|3. L7-L8 synthesize(query, chunks)| RAG["grounded_answer.py (GroundedAnswerSynthesizer)"]
+    ORCH -->|"3. L7-L8 synthesize(query, chunks)"| RAG["grounded_answer.py (GroundedAnswerSynthesizer)"]
     RAG -.->|optional when configured| EXT["Optional OpenAI / Ollama (fallback on unavailable)"]
 
     ORCH -->|4. UPDATE: active_crop, pending_clarification, messages, TurnTrace| REPO

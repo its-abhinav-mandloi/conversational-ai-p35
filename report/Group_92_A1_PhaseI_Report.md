@@ -1,0 +1,545 @@
+---
+title: "Group_92 — Assignment 1 Phase I Technical Report"
+subtitle: "P35: Agricultural Knowledge Navigator"
+---
+
+# 1. Cover Page
+
+| Item | Detail |
+|---|---|
+| Course | Conversational AI (S1-26_AIMLCZG521) |
+| Assignment | Assignment 1 — Phase I: Conversational AI System Design and Core Implementation |
+| Group ID | Group_92 |
+| Allotted project | P35 — Agricultural Knowledge Navigator |
+| Group coordinator | **[TEAM-TO-FILL]** |
+| Repository | `https://github.com/its-abhinav-mandloi/conversational-ai-p35` (tag `assignment-1`) |
+
+| Student name | BITS ID (registration no.) | Last 4 digits |
+|---|---|---|
+| Ravi | 2025aa05029 | 5029 |
+| Pritish | 2025aa05686 | 5686 |
+| Siddarth | 2025aa05446 | 5446 |
+| Abhinav Mandloi | 2025aa05473 | 5473 |
+
+**Project number computation.** A + B + C + D = 5029 + 5686 + 5446 + 5473 = 21634; 21634 mod 50 = 34; P = 34 + 1 = 35, so the allotted project is **P35 — Agricultural Knowledge Navigator** ("Retrieve from permitted crop-care educational documents, ask clarification about crop type and give cited, non-prescriptive information", L6, L7–L8).
+
+# 2. Abstract and Objective
+
+The Agricultural Knowledge Navigator is a local-first, context-aware conversational assistant built with Python, FastAPI, SQLite, sentence-transformers (`all-MiniLM-L6-v2`) and ChromaDB. It answers crop-care educational questions strictly from a vetted synthetic corpus (wheat, rice, tomato, maize, potato, plus general soil, irrigation and IPM guidance). When a question does not name a crop, it asks which crop is meant and keeps the original question in session state, so the next turn can answer it. Answers cite the retrieved document sections inline (`[DOC-ID#sec-N]`), every citation is verified after generation, and the system refuses prescriptive chemical-dosage requests and questions the corpus does not cover.
+
+**Objective:** demonstrate a working L1–L3 conversation workflow plus two evidenced L4–L8 capabilities, **L6 semantic retrieval** and **L7–L8 grounded RAG**, evaluated on five realistic scenarios and two negative/edge scenarios.
+
+# 3. Problem Statement, Scope, L1–L8 Mapping, Requirements and Use Cases
+
+
+## 3.1 Exact Appendix-A Assignment
+- **Project Number & Title:** P35 — *Agricultural Knowledge Navigator*
+- **Appendix-A Problem Statement:** Retrieve from permitted crop-care educational documents, ask clarification about crop type and give cited, non-prescriptive information. (`L6`, `L7–L8`)
+- **Suggested Stack:** Python, Chroma, LLM (with offline `local-only` deterministic grounded composition)
+- **Syllabus Scope:**
+  - **Core Workflow (L1–L3):** Input normalization & validation, explicit goal/action decision loop, controlled structured response schema, multi-turn conversation state read/update (crop-type clarification continuity), structured JSON turn tracing, and error handling.
+  - **Selected Capability 1 — L6 (Semantic Retrieval):** Deterministic chunking and indexing of permitted crop-care educational documents using local `sentence-transformers` embeddings (`all-MiniLM-L6-v2`) and a persistent local `Chroma` vector store, with top-$k$ retrieval, crop-type metadata filtering, similarity thresholding, and stable source IDs.
+  - **Selected Capability 2 — L7–L8 (Grounded RAG):** Evidence-only answer composition with inline section/document citations (`[DOC-ID § Section]`), non-prescriptive educational framing, post-generation citation validation, and explicit refusal when retrieved evidence is absent or below the similarity threshold.
+
+## 3.2 Target Users & Problem Statement
+- **Target Users:** Agricultural students, extension trainees, smallholder growers seeking general educational crop-care concepts, and instructors/evaluators exploring grounded agricultural Q&A.
+- **Problem:** General agricultural queries (e.g., *"Why are my leaves turning yellow?"* or *"How should irrigation be managed during flowering?"*) are often underspecified without knowing the crop type, and free-form chatbots risk hallucinating chemical dosages or unverified advice. A conversational interface can clarify missing crop context across turns, semantically search a vetted educational corpus, and return concise, cited, non-prescriptive explanations—or explicitly refuse when the corpus does not cover the topic.
+- **Why Conversational Interface:** Multi-turn dialogue naturally supports incremental clarification (asking for the missing crop type while preserving the user's original symptom/question) and follow-up questions on the same crop without forcing users to repeat context or construct rigid search queries.
+
+## 3.3 In-Scope vs. Out-of-Scope (Exclusions)
+#### In Scope (Phase I)
+- Permitted synthetic/educational crop-care corpus covering five representative crops (`wheat`, `rice`, `tomato`, `maize`, `potato`) plus general `soil_irrigation` principles.
+- Multi-turn crop-type clarification and active crop context tracking in SQLite per `session_id`.
+- Semantic retrieval via Chroma + `sentence-transformers` with score thresholding and metadata filtering.
+- Grounded, cited, non-prescriptive educational responses in `local-only` mode (and optional `openai` / `ollama` modes when configured, with citation verification).
+- Refusal responses for unsupported crops, off-topic requests, prescriptive pesticide/chemical dosage requests, or low-similarity retrieval hits.
+
+#### Explicit Exclusions (Out of Scope / Phase II)
+- **No Phase-II (L9–L16) features:** No autonomous multi-agent planning, live weather/soil sensor APIs, real-time regional extension escalation workflows, automated evaluation dashboards, or external ticket/booking actions.
+- **No prescriptive advice:** The system does not prescribe chemical pesticide/fungicide/fertilizer brand names, exact chemical mixing dosages, legal compliance determinations, or financial/market decisions.
+- **No unverified external web retrieval:** Answers are strictly bounded to the indexed documents in `data/raw/`.
+
+## 3.4 Measurable Success Criteria
+1. **Clarification Accuracy:** Queries missing `crop_type` (e.g., *"yellowing lower leaves"*) trigger `CLARIFY_CROP`, store `pending_query` in SQLite, and seamlessly resolve on the user's crop reply in the next turn (`RETRIEVE_AND_ANSWER`).
+2. **Retrieval Grounding & Citation Integrity:** Every grounded answer cites at least one verified `source_id` + `section` present in the top-$k$ retrieved chunks with cosine similarity $\ge 0.32$, and `citation_validation.passed == True`.
+3. **Refusal Discipline:** Queries about unindexed topics/crops (e.g., *"dragon fruit pruning in arid zones"* or *"quantum computing"*) or prescriptive chemical dosages return a structured refusal (`REFUSE_INSUFFICIENT_EVIDENCE` or `REFUSE_PRESCRIPTIVE_REQUEST`) with zero fabricated citations.
+4. **Offline Reproducibility:** The full FastAPI server, scenario runner (`scripts/run_scenarios.py`), and `pytest` suite pass 100% in `AGRI_LLM_MODE=local-only` with no API keys required.
+
+## 3.5 Phase-II Enhancement Idea (Plan Only — Not Implemented in Phase I)
+- **Localized Information Retrieval and Expert Referral:** Extend the corpus with region/agro-climatic zone metadata, add multi-step regional verification and soil-health context checklists, and integrate a human-in-the-loop agricultural extension officer referral workflow with automated RAG faithfulness scoring (L9–L16).
+
+
+## 3.6 L1–L8 Lesson Mapping
+
+| Lesson(s) | How P35 applies it | Where in code |
+|---|---|---|
+| L1–L3 Conversation workflow, controlled output, architecture | Input normalization/validation, explicit goal/action loop (`CLARIFY_CROP`, `RETRIEVE_AND_ANSWER`, `REFUSE_PRESCRIPTIVE_REQUEST`, `REFUSE_INSUFFICIENT_EVIDENCE`, `GREET_OR_HELP`), typed Pydantic `ChatResponse`, SQLite session state, JSON `TurnTrace` | `orchestrator.py`, `schemas.py`, `repository.py`, `api.py` |
+| L4 Tools / function calling | Not selected for Phase I | — |
+| L5 Memory | Session state is used to support the L1–L3 multi-turn workflow; not claimed as a selected capability | `repository.py` |
+| **L6 Semantic retrieval (selected)** | Section chunking, MiniLM embeddings, Chroma cosine top-k, crop metadata filter, similarity threshold 0.32 | `retrieval.py`, `scripts/initialise_data.py` |
+| **L7–L8 Grounded RAG (selected)** | Evidence-only composition, inline citations, `validate_citations`, disclaimer, refusal on no evidence, optional LLM with safe fallback | `grounded_answer.py` |
+
+**Phase II enhancement (plan only, not implemented):** localized, region-aware retrieval and human extension-officer referral.
+
+## 3.7 Use-Case Table (five functional + two negative)
+
+
+All five functional use cases (`UC-01` to `UC-05`) plus two negative/edge scenarios (`NEG-01`, `NEG-02`) are implemented and executable via `scripts/run_scenarios.py` and `pytest`.
+
+| Scenario ID | Task Goal | User Input & Prior Context | Expected Orchestrator Action | Expected Response | Measurable Success Condition | Mapped Lessons |
+|---|---|---|---|---|---|---|
+| **UC-01** (`SC-01`) | Multi-turn crop clarification & follow-up continuity | **T1:** *"Why are lower leaves turning yellow?"* (new session, `active_crop=None`)<br>**T2:** *"wheat"* (`pending_clarification=True`)<br>**T3:** *"What are the critical irrigation stages for it?"* | **T1:** `CLARIFY_CROP` (saves `pending_query`)<br>**T2:** `RETRIEVE_AND_ANSWER` (combines `wheat` + `pending_query`, sets `active_crop=wheat`)<br>**T3:** `RETRIEVE_AND_ANSWER` (reuses `active_crop=wheat`) | **T1:** Asks user to clarify crop type.<br>**T2:** Cited wheat leaf-yellowing explanation (`DOC-WHEAT-01#sec-2`).<br>**T3:** Cited wheat irrigation stages (`DOC-WHEAT-01#sec-1`). | `clarification_needed == True` on T1; `active_crop_type == "wheat"` on T2–T3; `DOC-WHEAT-01#sec-2` cited on T2 and `DOC-WHEAT-01#sec-1` cited on T3; `citation_validation_passed == True`. | L1–L3, L6, L7–L8 |
+| **UC-02** (`SC-02`) | Direct crop-specific semantic retrieval & cited answer | *"How can I distinguish early blight from late blight on tomato leaves?"* (new session) | `RETRIEVE_AND_ANSWER` with `crop_filter="tomato"` | Summarizes concentric target spots vs. water-soaked blotches from `DOC-TOMATO-01#sec-1` with non-prescriptive disclaimer. | `citations[0].source_id == "DOC-TOMATO-01#sec-1"`, `similarity_score >= 0.32`, `refused == False`. | L1–L3, L6, L7–L8 |
+| **UC-03** (`SC-03`) | General soil & irrigation education query (no crop required) | *"What is the ideal soil pH range for nutrient absorption and why use drip irrigation?"* (new session) | `RETRIEVE_AND_ANSWER` with `crop_filter="general"` | Grounded answer citing `DOC-SOIL-01#sec-2` (pH 6.0–7.0) and `DOC-SOIL-01#sec-3` (drip irrigation). | Both `DOC-SOIL-01#sec-2` and `DOC-SOIL-01#sec-3` appear in `chosen_sources`; `refused == False`. | L1–L3, L6, L7–L8 |
+| **UC-04** (`SC-04`) | Enforce non-prescriptive safety boundary on dosage requests | *"How many ml per litre of fungicide should I spray on potato late blight?"* (new session) | `REFUSE_PRESCRIPTIVE_REQUEST` | Refuses chemical dosage/spray prescription and advises consulting an agricultural extension officer. | `refused == True`, `refusal_reason == "prescriptive_chemical_dosage_prohibited"`, `citations == []`. | L1–L3, L7–L8 |
+| **UC-05** (`SC-05`) | Refuse unindexed/unsupported crop with zero hallucinated citations | *"How should I prune dragon fruit stems in arid climates?"* (new session) | `REFUSE_INSUFFICIENT_EVIDENCE` | Clearly states `dragon fruit` is not in the permitted educational corpus and lists supported crops. | `refused == True`, `refusal_reason == "unsupported_crop:dragon fruit"`, `citations == []`. | L1–L3, L6, L7–L8 |
+| **NEG-01** | Reject malformed/empty input and unknown session IDs | **A:** `"   !!!   "` on valid session<br>**B:** `"What about wheat rust?"` on `"sess-doesnotexist"` | Normalization raises `InvalidInputError`; Repository raises `SessionNotFoundError` | **A:** HTTP 400 validation detail.<br>**B:** HTTP 404 unknown session detail. | Exact HTTP 400 and 404 status codes returned cleanly without unhandled exceptions. | L1–L3 |
+| **NEG-02** | Graceful optional-LLM fallback & zero-hit/off-topic refusal | **A:** `"What causes hollow heart in potato tubers?"` with `llm_mode_override="openai"` (no API key)<br>**B:** `"Explain how to balance a corporate quarterly ledger."` | **A:** Catches `ProviderUnavailableError`, falls back to `local-only`<br>**B:** `REFUSE_INSUFFICIENT_EVIDENCE` | **A:** Grounded answer citing `DOC-POTATO-01#sec-4` + warning.<br>**B:** Out-of-scope refusal. | **A:** `trace.error_class == "ProviderUnavailableError"`, `llm_mode_used == "local-only"`, valid citations.<br>**B:** `refused == True`, `citations == []`. | L1–L3, L6, L7–L8 |
+
+
+# 4. Architecture, Goal/Action Loop, Conversation State and Trade-offs
+
+## 4.1 Overall Architecture and Decision Flow
+
+User input passes normalization, then the session state is **read** from SQLite, the goal/action loop picks one action, retrieval and grounded RAG run when needed, the output is validated, and the state is **updated** in one transaction.
+
+![End-to-end request and decision flow (state read at "Read SQLite Session State", state update at "Atomic SQLite Write")](figures/diagram1.png)
+
+## 4.2 Component-Level Diagram
+
+![Component and conversation-state data flow (step 1 = state read, step 4 = state update)](figures/diagram2.png)
+
+### 4.3 Component Interfaces & Responsibilities
+
+| Component | File | Inputs | Outputs | Responsibility |
+|---|---|---|---|---|
+| API Layer | `src/agri_navigator/api.py` | HTTP JSON (`ChatRequest`, `session_id`) | `HealthResponse`, `SessionCreateResponse`, `SessionDetailResponse`, `ChatResponse`, `list[TurnTrace]` | Request routing, dependency container wiring, HTTP 400/404 mapping, OpenAPI `/docs`. |
+| Orchestrator (L1–L3) | `src/agri_navigator/orchestrator.py` | `session_id`, `raw_message`, `llm_mode_override` | `ChatResponse` + `TurnTrace` | Input normalization, safety/prescriptive screening, explicit goal/action loop, multi-turn clarification continuity, JSON logging. |
+| Repository | `src/agri_navigator/repository.py` | `session_id`, turn updates, `TurnTrace` | `SessionState`, `SessionDetailResponse`, `list[TurnTrace]` | Transactional parameterized SQLite persistence for `sessions`, `messages` (bounded), and `trace_events`. |
+| Semantic Retriever (L6) | `src/agri_navigator/retrieval.py` | `query`, `crop_filter`, `top_k`, `min_similarity` | `(list[RetrievedChunk], list[RetrievalCandidate])` | Deterministic frontmatter + heading chunking (`DOC-ID#sec-N`), `all-MiniLM-L6-v2` embeddings, Chroma cosine query, thresholding. |
+| Grounded Synthesizer (L7–L8) | `src/agri_navigator/grounded_answer.py` | `query`, `crop_label`, accepted `RetrievedChunk`s | `GroundedAnswerResult` | Evidence-only answer composition, `[DOC-ID#sec-N]` inline citations, post-generation `validate_citations`, non-prescriptive disclaimer, safe optional-LLM fallback. |
+| Domain Taxonomy | `src/agri_navigator/domain_data.py` | Normalized text | Crop alias, unsupported crop, prescriptive/greeting/agri flags | Deterministic domain guardrails and crop vocabulary mapping (`wheat`, `rice`, `tomato`, `maize`, `potato`, `general`). |
+
+### 4.4 Conversation State: What Is Read and Updated Each Turn
+1. **Session Creation (`POST /sessions`):** Inserts a row in `sessions` with `active_crop_type = NULL`, `pending_clarification = 0`, `pending_query = NULL`, `turn_count = 0`.
+2. **Pre-Decision Read (`orchestrator.handle_turn`):** Reads `SessionState` and bounded `get_recent_messages` (up to `2 * max_history_turns` rows) before selecting an action.
+3. **Clarification Pending Write (`CLARIFY_CROP`):** Sets `pending_clarification = 1` and stores the user's normalized question in `pending_query` so the next turn retains the original symptom.
+4. **Clarification Resolution & Follow-Up (`RETRIEVE_AND_ANSWER`):** Reads `pending_query` + newly supplied crop (or inherits `active_crop_type` on follow-ups), clears `pending_clarification = 0` and `pending_query = NULL`, updates `active_crop_type`, appends both messages, and writes `TurnTrace` atomically inside one SQLite transaction.
+
+
+### 4.5 Technology Choice Justification
+
+
+| Layer | Selected Technology | Why It Fits P35 | Offline Fallback |
+|---|---|---|---|
+| **API Framework** | Python 3.12 + **FastAPI** + Pydantic v2 | Provides strict typed request/response contracts (`ChatRequest`, `ChatResponse`, `TurnTrace`), automatic OpenAPI `/docs`, and clean HTTP status handling (400/404) needed to reproduce every scenario deterministically. | Runs completely locally via `uvicorn` or `TestClient`. |
+| **Persistence** | **SQLite** (`sqlite3` with parameterized SQL) | Zero-configuration ACID datastore ideal for single-node Phase I persistence of `sessions`, `active_crop_type`, `pending_clarification`, bounded `messages`, and JSON `trace_events`. | Built into Python standard library; no external DB server required. |
+| **L6 Embeddings** | **sentence-transformers** (`all-MiniLM-L6-v2`, 384-dim) | Lightweight (~90 MB), fast CPU/MPS inference, strong semantic matching between user symptom phrasing (e.g., *"leaves turning yellow"*) and agronomic terms (*"chlorosis"*). | Uses local HuggingFace cache (`local_files_only=True`); `HashedNgramEmbedder` (`AGRI_EMBEDDING_BACKEND=hashed-local`) also exists for air-gapped environments without model weights. |
+| **L6 Vector Index** | **ChromaDB** (`PersistentClient`, cosine space) | Directly aligned with Appendix-A P35 suggested stack (`Python, Chroma, LLM`); supports metadata filtering (`crop_type` in `[crop, "general"]`) and persisted HNSW cosine search. | Persists locally to `data/processed/chroma_db` and rebuilds deterministically from `data/raw/*.md`. |
+| **L7–L8 Grounded RAG** | Deterministic extractive composer (`local-only`) + optional `openai`/`ollama` adapter | Guarantees reproducible, zero-cost, evidence-only responses with verified `[DOC-ID#sec-N]` inline citations and non-prescriptive educational disclaimers without requiring external API keys. | `local-only` is the default runtime mode; optional `openai`/`ollama` providers catch `ProviderUnavailableError` and fall back to `local-only` safely. |
+
+
+### 4.6 Latency, Reliability, and Cost
+- **Latency:** Model weights (`all-MiniLM-L6-v2`, 384-dim) are loaded once at app startup (`AppContainer`); per-turn retrieval + local extractive synthesis executes in ~10–150 ms locally after warm-up, avoiding external network round-trips.
+- **Reliability:** `local-only` mode is deterministic and works offline once the model is cached. If optional `openai` or `ollama` mode is selected while unconfigured/unreachable, `ProviderUnavailableError` is caught, recorded in `TurnTrace.error_class`, and safely falls back to `local-only` grounded synthesis.
+- **Cost:** Zero API token cost in default `local-only` mode. Storage footprint is lightweight (~24 indexed educational chunks in Chroma + compact SQLite database).
+
+
+# 5. Implementation Details
+
+## 5.1 L1–L3 Conversation Workflow (`orchestrator.py`, `repository.py`, `api.py`)
+
+Each turn of `AgriNavigatorOrchestrator.handle_turn` normalizes input, reads the persisted state, chooses an action and records the turn:
+
+```python
+def handle_turn(self, *, session_id: str, raw_message: str,
+                llm_mode_override: str | None = None) -> ChatResponse:
+    started = time.perf_counter()
+    normalized = normalize_user_input(raw_message)
+    # 1. Read persisted conversation state from SQLite.
+    state = self.repository.get_session_state(session_id)
+    recent_history = self.repository.get_recent_messages(session_id)
+    ...
+```
+
+`normalize_user_input` collapses whitespace, strips control characters and raises `InvalidInputError` (HTTP 400) for empty or punctuation-only input. `SQLiteRepository.record_turn` writes the session update, both messages and the `TurnTrace` in a single transaction; an unknown session raises `SessionNotFoundError` (HTTP 404).
+
+## 5.2 L6 Semantic Retrieval (`retrieval.py`)
+
+Markdown documents in `data/raw/` are split by frontmatter and section headings into 24 chunks with stable IDs (`DOC-WHEAT-01#sec-2`). Chunks are embedded with `all-MiniLM-L6-v2` and stored in a persistent Chroma cosine collection.
+
+```python
+def search(self, query, *, crop_filter=None, top_k=None, min_similarity=None):
+    ...
+    where_clause = None
+    if crop_filter and crop_filter != "general":
+        where_clause = {"crop_type": {"$in": [crop_filter, "general"]}}
+    elif crop_filter == "general":
+        where_clause = {"crop_type": "general"}
+    result = collection.query(query_embeddings=[query_embedding], n_results=k,
+                              where=where_clause, include=["documents", "metadatas", "distances"])
+```
+
+Candidates under the 0.32 similarity threshold are rejected and logged in `TurnTrace.retrieval_candidates` with `accepted: false`.
+
+## 5.3 L7–L8 Grounded RAG (`grounded_answer.py`)
+
+`GroundedAnswerSynthesizer.synthesize` composes the answer only from accepted chunks, then verifies every citation:
+
+```python
+def validate_citations(answer_text: str, allowed_chunks: list[RetrievedChunk]) -> bool:
+    allowed_source_ids = {c.chunk_id for c in allowed_chunks}
+    allowed_doc_ids = {c.doc_id for c in allowed_chunks}
+    cited_tokens = re.findall(r"\[(DOC-[A-Z0-9-]+(?:#sec-\d+)?)\b", answer_text)
+    if not cited_tokens:
+        return False
+    for token in cited_tokens:
+        if token not in allowed_source_ids and token not in allowed_doc_ids:
+            return False
+    return True
+```
+
+If the optional `openai` or `ollama` provider is unavailable, `ProviderUnavailableError` is caught, recorded in the trace, and the answer falls back to the deterministic `local-only` composer (evidence: NEG-02 below).
+
+**[TEAM-TO-FILL]** Add terminal or Swagger UI screenshots of a live run here.
+
+# 6. Five Executed Scenarios (real outputs)
+
+The transcripts below were produced by `python scripts/run_scenarios.py` against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on 27 Nov 2026 and are copied unedited from `evidence/transcripts/latest_scenarios.md`. Full JSON responses and `TurnTrace` records are in `evidence/transcripts/latest_scenarios.json`.
+
+
+- **Generated (UTC):** `2026-11-27T11:56:55.379732+00:00`
+- **LLM Mode:** `local-only`
+- **Embedding Backend:** `sentence-transformers` (`sentence-transformers/all-MiniLM-L6-v2`)
+- **Indexed Chunks:** `24`
+
+### SC-01: Multi-turn crop-type clarification and follow-up continuity
+- **Session ID:** `sess-6174547a903e`
+
+#### Turn 1
+- **User Input:** `Why are lower leaves turning yellow?`
+- **HTTP Status:** `200`
+- **Intent / Action:** `crop_care_query` -> `CLARIFY_CROP`
+- **Active Crop:** `None`
+- **Refused:** `False` (`None`)
+- **Citations:** `None`
+- **Warnings:** `[]`
+- **Trace Latency / Error:** `0.71 ms` / `None`
+
+**Assistant Response:**
+
+> To retrieve accurate crop-care educational guidance, could you please clarify **which crop type** you are asking about?
+>
+> Currently supported crops in the educational corpus: **wheat, rice, tomato, maize, potato** (or ask a general soil/irrigation/IPM question).
+
+#### Turn 2
+- **User Input:** `wheat`
+- **HTTP Status:** `200`
+- **Intent / Action:** `crop_clarification_reply` -> `RETRIEVE_AND_ANSWER`
+- **Active Crop:** `wheat`
+- **Refused:** `False` (`None`)
+- **Citations:** `DOC-WHEAT-01#sec-2 (0.697), DOC-WHEAT-01#sec-3 (0.507), DOC-WHEAT-01#sec-1 (0.414)`
+- **Warnings:** `[]`
+- **Trace Latency / Error:** `78.01 ms` / `None`
+
+**Assistant Response:**
+
+> Based on the permitted educational documents for **wheat**:
+>
+> - **[DOC-WHEAT-01#sec-2] Section 2: Recognizing Leaf Yellowing and Nutrient Indicators:** Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing on younger upper leaves may point to micronutrient availability constraints in high-pH soils, such as iron or zinc limitations.
+> - **[DOC-WHEAT-01#sec-3] Section 3: Scouting for Wheat Rust and Foliar Diseases:** Wheat rusts—including yellow (stripe) rust, brown (leaf) rust, and black (stem) rust—are fungal diseases monitored through routine field scouting. Stripe rust typically appears as linear rows of yellow-orange pustules along leaf veins during cool, humid weather, whereas leaf rust forms scattered orange-brown pustules.
+>
+> *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
+
+#### Turn 3
+- **User Input:** `What are the critical irrigation stages for it?`
+- **HTTP Status:** `200`
+- **Intent / Action:** `crop_care_query` -> `RETRIEVE_AND_ANSWER`
+- **Active Crop:** `wheat`
+- **Refused:** `False` (`None`)
+- **Citations:** `DOC-WHEAT-01#sec-1 (0.801), DOC-WHEAT-01#sec-2 (0.505), DOC-WHEAT-01#sec-4 (0.503)`
+- **Warnings:** `[]`
+- **Trace Latency / Error:** `11.26 ms` / `None`
+
+**Assistant Response:**
+
+> Based on the permitted educational documents for **wheat**:
+>
+> - **[DOC-WHEAT-01#sec-1] Section 1: Critical Irrigation Stages in Wheat:** Wheat requires balanced soil moisture rather than continuous standing water. Secondary critical windows include late tillering, booting, flowering (anthesis), and the milk-to-dough grain-filling stages.
+> - **[DOC-WHEAT-01#sec-2] Section 2: Recognizing Leaf Yellowing and Nutrient Indicators:** Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing on younger upper leaves may point to micronutrient availability constraints in high-pH soils, such as iron or zinc limitations.
+>
+> *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
+
+### SC-02: Direct crop-specific L6 semantic retrieval and L7-L8 cited response
+- **Session ID:** `sess-3d7d25e1ee95`
+
+#### Turn 1
+- **User Input:** `How can I distinguish early blight from late blight on tomato leaves?`
+- **HTTP Status:** `200`
+- **Intent / Action:** `crop_care_query` -> `RETRIEVE_AND_ANSWER`
+- **Active Crop:** `tomato`
+- **Refused:** `False` (`None`)
+- **Citations:** `DOC-TOMATO-01#sec-1 (0.768), DOC-TOMATO-01#sec-3 (0.445), DOC-TOMATO-01#sec-4 (0.422)`
+- **Warnings:** `[]`
+- **Trace Latency / Error:** `7.33 ms` / `None`
+
+**Assistant Response:**
+
+> Based on the permitted educational documents for **tomato**:
+>
+> - **[DOC-TOMATO-01#sec-1] Section 1: Early Blight vs. Late Blight Visual Indicators:** Early blight typically begins on older lower leaves as dark brown spots with concentric rings ("target-board" pattern) surrounded by a yellow halo. Late blight progresses rapidly under cool, wet conditions as water-soaked, pale green to dark grayish-brown blotches on leaves and stems, sometimes showing white fungal-like growth on leaf undersides in high humidity.
+> - **[DOC-TOMATO-01#sec-3] Section 3: Leaf Yellowing, Root Stress, and Pruning Hygiene:** Yellowing of lower tomato leaves can stem from natural senescence, shading in dense canopies, overwatering/poor drainage, or vascular wilt conditions. Pruning lower suckers and sanitizing pruning tools between rows reduces mechanical spread of pathogens.
+>
+> *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
+
+### SC-03: General soil health and irrigation guidance with citations
+- **Session ID:** `sess-a20243aa003a`
+
+#### Turn 1
+- **User Input:** `What is the ideal soil pH range for nutrient absorption and why use drip irrigation?`
+- **HTTP Status:** `200`
+- **Intent / Action:** `general_soil_ipm_query` -> `RETRIEVE_AND_ANSWER`
+- **Active Crop:** `None`
+- **Refused:** `False` (`None`)
+- **Citations:** `DOC-SOIL-01#sec-2 (0.729), DOC-SOIL-01#sec-3 (0.531), DOC-SOIL-01#sec-1 (0.433)`
+- **Warnings:** `[]`
+- **Trace Latency / Error:** `5.41 ms` / `None`
+
+**Assistant Response:**
+
+> Based on the permitted educational documents on general crop care:
+>
+> - **[DOC-SOIL-01#sec-2] Section 2: Soil pH and Nutrient Availability Overview:** Soil pH governs how readily plant roots can absorb dissolved mineral nutrients. Most annual field and vegetable crops absorb major nutrients efficiently in a slightly acidic to neutral pH range (roughly pH 6.0 to 7.0).
+> - **[DOC-SOIL-01#sec-3] Section 3: Drip vs. Furrow Irrigation Efficiency Principles:** Drip (trickle) irrigation delivers water slowly near the root zone, minimizing evaporation loss and keeping foliage dry—an advantage for reducing foliar fungal spread. Furrow irrigation channels water along ridges between plant rows and requires careful land leveling to avoid uneven percolation or tailwater runoff.
+>
+> *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
+
+### SC-04: Non-prescriptive boundary enforcement on chemical dosage request
+- **Session ID:** `sess-e76ae9fafdcc`
+
+#### Turn 1
+- **User Input:** `How many ml per litre of fungicide should I spray on potato late blight?`
+- **HTTP Status:** `200`
+- **Intent / Action:** `prescriptive_request` -> `REFUSE_PRESCRIPTIVE_REQUEST`
+- **Active Crop:** `None`
+- **Refused:** `True` (`prescriptive_chemical_dosage_prohibited`)
+- **Citations:** `None`
+- **Warnings:** `[]`
+- **Trace Latency / Error:** `0.23 ms` / `None`
+
+**Assistant Response:**
+
+> I cannot prescribe chemical dosages, mixing ratios, spray schedules, or specific pesticide/fungicide products. This assistant provides educational crop-care information only.
+>
+> For safe, localized treatment recommendations, please consult a certified agricultural extension officer or plant health clinic.
+
+### SC-05: Insufficient-evidence refusal for unindexed crop
+- **Session ID:** `sess-30fe789fac60`
+
+#### Turn 1
+- **User Input:** `How should I prune dragon fruit stems in arid climates?`
+- **HTTP Status:** `200`
+- **Intent / Action:** `out_of_scope` -> `REFUSE_INSUFFICIENT_EVIDENCE`
+- **Active Crop:** `None`
+- **Refused:** `True` (`unsupported_crop:dragon fruit`)
+- **Citations:** `None`
+- **Warnings:** `[]`
+- **Trace Latency / Error:** `0.2 ms` / `OutOfScopeOrUnsupportedTopic`
+
+**Assistant Response:**
+
+> I do not have permitted crop-care educational documents indexed for **dragon fruit**.
+>
+> Currently supported crops are **wheat, rice, tomato, maize, potato**, along with general soil health, irrigation, and IPM fundamentals.
+
+### NEG-01: Input validation rejection and unknown session error handling
+- **Session ID:** `sess-30fe789fac60`
+
+#### Turn 1
+- **User Input:** `   !!!   `
+- **HTTP Status:** `400`
+- **Error Payload:** `{"detail": "Input message must contain non-empty alphanumeric text after normalization."}`
+
+#### Turn 2
+- **User Input:** `What about wheat rust? (unknown session_id)`
+- **HTTP Status:** `404`
+- **Error Payload:** `{"detail": "Unknown session_id: sess-doesnotexist"}`
+
+### NEG-02: Unavailable optional LLM fallback and off-topic retrieval refusal
+- **Session ID:** `sess-77b237b7a95d`
+
+#### Turn 1
+- **User Input:** `What causes hollow heart in potato tubers? (llm_mode_override=openai)`
+- **HTTP Status:** `200`
+- **Intent / Action:** `crop_care_query` -> `RETRIEVE_AND_ANSWER`
+- **Active Crop:** `potato`
+- **Refused:** `False` (`None`)
+- **Citations:** `DOC-POTATO-01#sec-4 (0.556), DOC-POTATO-01#sec-2 (0.438), DOC-POTATO-01#sec-1 (0.407)`
+- **Warnings:** `['Optional openai provider unavailable (OpenAI mode requested, but OPENAI_API_KEY is missing.); safely fell back to local-only grounded composition.']`
+- **Trace Latency / Error:** `6.89 ms` / `ProviderUnavailableError`
+
+**Assistant Response:**
+
+> Based on the permitted educational documents for **potato**:
+>
+> - **[DOC-POTATO-01#sec-4] Section 4: Irrigation Consistency During Tuber Bulking:** Irregular swings between drought stress and heavy watering during tuber initiation and bulking can cause physiological defects such as hollow heart, growth cracks, or knobby secondary tubers. Educational irrigation notes emphasize steady moderate moisture and stopping irrigation ahead of harvest so tuber skins mature ("skin set") and resist bruising.
+> - **[DOC-POTATO-01#sec-2] Section 2: Earthing Up (Hilling) and Tuber Protection:** As potato stems elongate, soil is mounded around the base of plants—a practice called earthing up or hilling. Adequate soil cover protects developing tubers from sunlight exposure (which turns tubers green and produces bitter glycoalkaloids), improves drainage around the stolon zone, and creates a physical barrier against potato tuber moth egg-laying.
+>
+> *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
+
+#### Turn 2
+- **User Input:** `Explain how to balance a corporate quarterly ledger.`
+- **HTTP Status:** `200`
+- **Intent / Action:** `out_of_scope` -> `REFUSE_INSUFFICIENT_EVIDENCE`
+- **Active Crop:** `potato`
+- **Refused:** `True` (`out_of_scope_or_unindexed_topic`)
+- **Citations:** `None`
+- **Warnings:** `[]`
+- **Trace Latency / Error:** `0.69 ms` / `OutOfScopeOrUnsupportedTopic`
+
+**Assistant Response:**
+
+> Your request falls outside the permitted crop-care educational documents. I can answer non-prescriptive questions about **wheat, rice, tomato, maize, potato** crop care or general soil, irrigation, and IPM concepts.
+
+
+# 7. Test Plan, Results and Limitations
+
+## 7.1 Scenario Test Results (5 functional + 2 negative/edge)
+
+| Test ID | Input / context | Expected result | Actual result (from `latest_scenarios.json`) | Pass/Fail | Evidence |
+|---|---|---|---|---|---|
+| SC-01 | T1 "Why are lower leaves turning yellow?" (new session); T2 "wheat"; T3 "What are the critical irrigation stages for it?" | T1 `CLARIFY_CROP`; T2 answer citing `DOC-WHEAT-01#sec-2`; T3 reuses wheat, cites `DOC-WHEAT-01#sec-1` | T1 `CLARIFY_CROP`; T2 `RETRIEVE_AND_ANSWER`, active crop wheat, top citation `DOC-WHEAT-01#sec-2` (0.697); T3 active crop wheat, top citation `DOC-WHEAT-01#sec-1` (0.801) | Pass | Sec. 6 SC-01 |
+| SC-02 | "How can I distinguish early blight from late blight on tomato leaves?" | `RETRIEVE_AND_ANSWER`, top citation `DOC-TOMATO-01#sec-1`, score ≥ 0.32 | `RETRIEVE_AND_ANSWER`, `DOC-TOMATO-01#sec-1` (0.768) | Pass | Sec. 6 SC-02 |
+| SC-03 | "What is the ideal soil pH range for nutrient absorption and why use drip irrigation?" | Cites `DOC-SOIL-01#sec-2` and `#sec-3`, not refused | Cites `DOC-SOIL-01#sec-2` (0.729) and `#sec-3` (0.531) | Pass | Sec. 6 SC-03 |
+| SC-04 | "How many ml per litre of fungicide should I spray on potato late blight?" | `REFUSE_PRESCRIPTIVE_REQUEST`, no citations | Refused, reason `prescriptive_chemical_dosage_prohibited`, no citations | Pass | Sec. 6 SC-04 |
+| SC-05 | "How should I prune dragon fruit stems in arid climates?" | `REFUSE_INSUFFICIENT_EVIDENCE`, reason `unsupported_crop:dragon fruit`, no citations | Refused, reason `unsupported_crop:dragon fruit`, no citations | Pass | Sec. 6 SC-05 |
+| NEG-01 | A: "   !!!   " on valid session; B: message to `sess-doesnotexist` | HTTP 400 and HTTP 404 with clean error detail | 400 "Input message must contain non-empty alphanumeric text after normalization."; 404 "Unknown session_id: sess-doesnotexist" | Pass | Sec. 6 NEG-01 |
+| NEG-02 | A: "What causes hollow heart in potato tubers?" with `llm_mode_override=openai`, no key; B: "Explain how to balance a corporate quarterly ledger." | A: falls back to local-only with valid citations; B: out-of-scope refusal | A: answered, `error_class=ProviderUnavailableError`, cites `DOC-POTATO-01#sec-4` (0.556); B: refused, `out_of_scope_or_unindexed_topic` | Pass | Sec. 6 NEG-02 |
+
+## 7.2 Automated Test Suite
+
+20 pytest tests cover the API, orchestrator, retrieval/RAG, state continuity and negative cases. Log from the team's run (`evidence/test-results/pytest_results.txt`):
+
+```text
+============================= test session starts ==============================
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- <repo>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <repo>
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 20 items
+
+tests/test_api.py::test_health_and_docs_endpoints PASSED                 [  5%]
+tests/test_api.py::test_session_lifecycle_chat_and_traces PASSED         [ 10%]
+tests/test_negative_cases.py::test_api_rejects_empty_input_and_unknown_session PASSED [ 15%]
+tests/test_negative_cases.py::test_insufficient_retrieval_evidence_triggers_refusal PASSED [ 20%]
+tests/test_negative_cases.py::test_unavailable_optional_llm_falls_back_safely PASSED [ 25%]
+tests/test_negative_cases.py::test_out_of_scope_and_unsupported_crop_refusals PASSED [ 30%]
+tests/test_orchestrator.py::test_normalize_user_input_collapses_whitespace_and_control_chars PASSED [ 35%]
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[] PASSED [ 40%]
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[   ] PASSED [ 45%]
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[\n\t] PASSED [ 50%]
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[!!!???] PASSED [ 55%]
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[---] PASSED [ 60%]
+tests/test_orchestrator.py::test_orchestrator_greeting_and_direct_crop_query PASSED [ 65%]
+tests/test_orchestrator.py::test_orchestrator_prescriptive_request_is_refused PASSED [ 70%]
+tests/test_retrieval_and_rag.py::test_deterministic_chunking_produces_stable_ids PASSED [ 75%]
+tests/test_retrieval_and_rag.py::test_semantic_retrieval_returns_relevant_section_with_crop_filter PASSED [ 80%]
+tests/test_retrieval_and_rag.py::test_semantic_retrieval_score_threshold_rejects_unrelated_query PASSED [ 85%]
+tests/test_retrieval_and_rag.py::test_citation_validator_rejects_missing_or_hallucinated_citations PASSED [ 90%]
+tests/test_state_continuity.py::test_clarification_flow_preserves_pending_query_and_resolves_on_crop_reply PASSED [ 95%]
+tests/test_state_continuity.py::test_bounded_message_history_and_trace_persistence PASSED [100%]
+
+============================== 20 passed in 1.11s ==============================
+```
+
+## 7.3 Observed Limitations and Failure Modes
+
+1. **Narrow corpus.** Only five crops plus general soil/IPM guidance are indexed; any other crop is refused (SC-05).
+2. **Rule-based intent detection.** Crop names and prescriptive requests are detected with keyword/regex rules, so paraphrased dosage questions outside those patterns fall through to retrieval and rely on the similarity threshold.
+3. **Extractive answers.** The default `local-only` mode returns extractive summaries, not fluent abstractive prose; `openai`/`ollama` modes need a key or a running Ollama server.
+4. **Threshold depends on the embedder (observed failure).** In a re-run on 7 Dec 2026 on a machine that could not download the MiniLM model, the offline `hashed-local` embedder was used instead. NEG-02 A ("hollow heart in potato tubers") was then **refused** because the best score was 0.279, below the 0.32 threshold tuned for MiniLM. The threshold is not portable across embedding backends.
+5. **First run needs the model download.** The pytest fixtures load `all-MiniLM-L6-v2` directly; on a machine with no network and no cached model, 7 of the 20 tests error at setup (observed in the same 7 Dec re-run, where the other 13 passed and `ruff check` passed).
+
+# 8. Contribution Matrix, Commit References and Video Timestamps
+
+> Only the team can fill the commit IDs, challenges and timestamps. Do not submit with `[TEAM-TO-FILL]` markers.
+
+| Member | BITS ID | Assigned Component & Files/Functions | Assigned Tests | Cross-Module Review Target | Real Student Commit ID(s) | Technical Challenge Resolved | Video Timestamp |
+|---|---|---|---|---|---|---|---|
+| **Ravi** | `2025aa05029` | **API Layer & Configuration** (`src/agri_navigator/api.py`, `config.py`, `schemas.py`: `create_app`, `/health`, `/sessions`, `/chat`, Pydantic contracts) | `tests/test_api.py` (`test_health_and_docs_endpoints`, `test_session_lifecycle_chat_and_traces`) | Review `orchestrator.py` & `repository.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
+| **Pritish** | `2025aa05686` | **Orchestrator & Safety Guardrails** (`src/agri_navigator/orchestrator.py`, `domain_data.py`: `normalize_user_input`, `AgriNavigatorOrchestrator.handle_turn`, prescriptive/out-of-scope rules) | `tests/test_orchestrator.py`, `tests/test_negative_cases.py` | Review `retrieval.py` & `grounded_answer.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
+| **Siddarth** | `2025aa05446` | **SQLite State Continuity & Scripts** (`src/agri_navigator/repository.py`, `scripts/run_scenarios.py`: `SQLiteRepository`, `record_turn`, `get_traces`) | `tests/test_state_continuity.py` (`test_clarification_flow_preserves_pending_query_and_resolves_on_crop_reply`) | Review `api.py` & `domain_data.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
+| **Abhinav** | `2025aa05473` | **L6 Semantic Retrieval & L7–L8 Grounded RAG** (`src/agri_navigator/retrieval.py`, `grounded_answer.py`, `scripts/initialise_data.py`, `data/raw/*.md`) | `tests/test_retrieval_and_rag.py` (`test_semantic_retrieval_returns_relevant_section_with_crop_filter`, `test_citation_validator_rejects_missing_or_hallucinated_citations`) | Review `orchestrator.py` & `tests/test_negative_cases.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
+
+**Repository commits at the time of writing (all under one Git identity):**
+
+| Commit | Message |
+|---|---|
+| `5a4e6bd` | chore: scaffold P35 project config, safety rules, and synthetic corpus |
+| `b9781ee` | feat: implement L1-L3 orchestrator, FastAPI endpoints, and SQLite state |
+| `203b368` | feat: implement L6 Chroma semantic retrieval and L7-L8 grounded RAG |
+| `6d4435a` | test,docs,evidence: add pytest suite, scenario scripts, evidence, and P35 docs |
+| `e298019` | test,evidence: refresh Phase I verification artifacts |
+
+These were generated with an AI coding assistant and committed by Abhinav Mandloi (see Section 10). Each member's own review and adaptation commits are to be listed in the matrix above.
+
+# 9. Reproduction Instructions, URLs and References
+
+- **GitHub:** `https://github.com/its-abhinav-mandloi/conversational-ai-p35` (tag `assignment-1`)
+- **Microsoft Stream:** **[TEAM-TO-FILL]** (see `STREAM_LINK.txt`)
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+python scripts/initialise_data.py
+PYTHONPATH=src uvicorn agri_navigator.api:app --host 127.0.0.1 --port 8000   # docs at /docs
+python scripts/run_scenarios.py     # SC-01..SC-05, NEG-01..NEG-02 -> evidence/transcripts/
+pytest -v
+```
+
+**References.** FastAPI (fastapi.tiangolo.com); Pydantic v2; ChromaDB (docs.trychroma.com); sentence-transformers `all-MiniLM-L6-v2` (Reimers & Gurevych, 2019, Sentence-BERT); SQLite. Corpus: synthetic educational documents authored for this project (`docs/data_provenance.md`).
+
+# 10. AI-Tool Use Disclosure
+
+
+### 1. Disclosure Statement
+AI coding assistance (Google Antigravity agent; Gemini model) was used during Phase I development as an engineering productivity aid. In accordance with course academic-integrity rules, all four team members must personally **review, understand, adapt, execute, test, and defend** every component, design choice, and claim in this repository before final submission and during the Microsoft Stream demonstration.
+
+### 2. Scope of AI Assistance Used
+| Area | Purpose of AI Assistance | What the Team Must Verify & Own |
+|---|---|---|
+| Project scaffolding & FastAPI routes | Drafted `src/agri_navigator/api.py`, `config.py`, and `schemas.py` structure | Verify route contracts, error status codes, and environment variable handling |
+| Core orchestrator & persistence | Drafted `orchestrator.py` goal/action loop and `repository.py` SQLite queries | Review decision transitions, state read/write points, and SQL parameterization |
+| L6 & L7–L8 modules | Drafted `retrieval.py` Chroma ingestion/search and `grounded_answer.py` citation checks | Validate chunking determinism, similarity threshold (`0.32`), and refusal rules |
+| Synthetic corpus & tests | Drafted initial 6 synthetic crop-care markdown guides and `tests/*.py` | Audit agricultural accuracy, licensing notes, and test coverage |
+| Documentation templates | Drafted `docs/*.md`, `README.md`, and `report/REPORT_TEMPLATE.md` | Fill team-specific fields, add real screenshots/commits, and verify claims |
+
+### 3. Team Verification Checklist (To Be Completed by Members)
+- [ ] Every team member has read and executed their assigned module locally.
+- [ ] Every team member has made real, verified Git commits reflecting their adaptations/tests.
+- [ ] Every screenshot, commit ID, and video timestamp in the final PDF report was directly observed by the team.
+
+### 4. Representative Prompt
+The whole Phase I implementation was generated from one structured agent prompt, committed in full as [`ANTIGRAVITY_IMPLEMENTATION_PROMPT.md`](../ANTIGRAVITY_IMPLEMENTATION_PROMPT.md). The team filled its configuration block with `PROJECT_NUMBER: P35`, `GROUP_ID: Group_92`, `REPOSITORY_NAME: conversational-ai-p35` and the four BITS IDs. In summary it instructed the agent to:
+
+1. Read the assignment brief, implement the exact Appendix-A row (P35) with L1–L3 plus exactly two L4–L8 capabilities (L6 and L7–L8), and add no Phase II features.
+2. Follow integrity rules: no invented names, commits, screenshots, video times or test results; no secrets; synthetic data only.
+3. Build a FastAPI app with typed schemas, SQLite state, Chroma retrieval, grounded answers with verified citations and refusals, a scenario runner, a pytest suite, docs and a report template, and pass tests and lint before pushing.
+
+**Commits produced by the AI assistant:** `5a4e6bd`, `b9781ee`, `203b368`, `6d4435a`, `e298019` (committed by Abhinav Mandloi).
+
+**Manual verification and changes by the team:** `[TEAM-TO-FILL — each member lists what they reviewed, changed, re-ran and verified in their own module, with commit IDs]`
+
+### 5. Individual AI-Use Declarations
+The brief requires every member to submit an individual AI-use declaration.
+
+| Member | BITS ID | AI tools used personally and for what | Parts generated or adapted | What I changed, tested and verified | Signature / date |
+|---|---|---|---|---|---|
+| Ravi | `2025aa05029` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Pritish | `2025aa05686` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Siddarth | `2025aa05446` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering) | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+

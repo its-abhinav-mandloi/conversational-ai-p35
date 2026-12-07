@@ -1,6 +1,6 @@
 # Team Contribution & Ownership Matrix — Group 92 (P35)
 
-> **Integrity Note:** Initial scaffolding commits created by the coding assistant are repository bootstrap commits and are **not** attributed as individual student commits. Each member must review, adapt/extend, test, commit under their own Git identity, and demonstrate their assigned component in the Microsoft Stream recording before submission.
+> **Integrity Note:** The first five repository commits (`5a4e6bd`, `b9781ee`, `203b368`, `6d4435a`, `e298019`) contain code, tests, docs and evidence generated with an AI coding assistant (Google Antigravity, see `docs/ai_use_disclosure.md`) and were committed by Abhinav Mandloi under his own Git identity. They are bootstrap commits and are **not** claimed as any individual member's contribution. Each member must review, adapt or extend, test and commit their assigned component under their own Git identity, record a cross-module review, and demonstrate it in the Microsoft Stream recording before submission.
 
 ## Group Members & Project Number Basis
 - **Group ID:** Group_92

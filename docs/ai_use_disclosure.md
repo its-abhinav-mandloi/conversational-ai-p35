@@ -1,7 +1,7 @@
 # AI-Tool Use Disclosure — Group 92 (P35: Agricultural Knowledge Navigator)
 
 ## 1. Disclosure Statement
-AI coding assistance (Google Antigravity / Gemini) was used during Phase I development as an engineering productivity aid. In accordance with course academic-integrity rules, all four team members must personally **review, understand, adapt, execute, test, and defend** every component, design choice, and claim in this repository before final submission and during the Microsoft Stream demonstration.
+AI coding assistance (Google Antigravity agent; Gemini model) was used during Phase I development as an engineering productivity aid. In accordance with course academic-integrity rules, all four team members must personally **review, understand, adapt, execute, test, and defend** every component, design choice, and claim in this repository before final submission and during the Microsoft Stream demonstration.
 
 ## 2. Scope of AI Assistance Used
 | Area | Purpose of AI Assistance | What the Team Must Verify & Own |
@@ -17,6 +17,23 @@ AI coding assistance (Google Antigravity / Gemini) was used during Phase I devel
 - [ ] Every team member has made real, verified Git commits reflecting their adaptations/tests.
 - [ ] Every screenshot, commit ID, and video timestamp in the final PDF report was directly observed by the team.
 
-## 4. Representative Prompt Slot
-> **[TEAM-TO-FILL — Final Representative Prompt / Refinement Summary]:**
-> *Paste or summarize the final representative prompt(s) and key manual refinements made by the team here before exporting `Group_92_A1_PhaseI_Report.pdf`.*
+## 4. Representative Prompt
+The whole Phase I implementation was generated from one structured agent prompt, committed in full as [`ANTIGRAVITY_IMPLEMENTATION_PROMPT.md`](../ANTIGRAVITY_IMPLEMENTATION_PROMPT.md). The team filled its configuration block with `PROJECT_NUMBER: P35`, `GROUP_ID: Group_92`, `REPOSITORY_NAME: conversational-ai-p35` and the four BITS IDs. In summary it instructed the agent to:
+
+1. Read the assignment brief, implement the exact Appendix-A row (P35) with L1–L3 plus exactly two L4–L8 capabilities (L6 and L7–L8), and add no Phase II features.
+2. Follow integrity rules: no invented names, commits, screenshots, video times or test results; no secrets; synthetic data only.
+3. Build a FastAPI app with typed schemas, SQLite state, Chroma retrieval, grounded answers with verified citations and refusals, a scenario runner, a pytest suite, docs and a report template, and pass tests and lint before pushing.
+
+**Commits produced by the AI assistant:** `5a4e6bd`, `b9781ee`, `203b368`, `6d4435a`, `e298019` (committed by Abhinav Mandloi).
+
+**Manual verification and changes by the team:** `[TEAM-TO-FILL — each member lists what they reviewed, changed, re-ran and verified in their own module, with commit IDs]`
+
+## 5. Individual AI-Use Declarations
+The brief requires every member to submit an individual AI-use declaration.
+
+| Member | BITS ID | AI tools used personally and for what | Parts generated or adapted | What I changed, tested and verified | Signature / date |
+|---|---|---|---|---|---|
+| Ravi | `2025aa05029` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Pritish | `2025aa05686` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Siddarth | `2025aa05446` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering) | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
