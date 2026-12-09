@@ -201,11 +201,15 @@ def validate_citations(answer_text: str, allowed_chunks: list[RetrievedChunk]) -
 
 If the optional `openai` or `ollama` provider is unavailable, `ProviderUnavailableError` is caught, recorded in the trace, and the answer falls back to the deterministic `local-only` composer (evidence: NEG-02 below).
 
-**[TEAM-TO-FILL]** Add terminal or Swagger UI screenshots of a live run here.
+**Live run (9 Dec 2026, macOS, `AGRI_LLM_MODE=local-only`).** The server was started with the documented command and driven with the `curl` sequence from the README; the full terminal output is in `evidence/transcripts/live_api_session_20261209.txt`. Turn 1 ("Why are lower leaves turning yellow?") returned `CLARIFY_CROP`; turn 2 ("wheat") returned `RETRIEVE_AND_ANSWER` with citations to `DOC-WHEAT-01#sec-2`, `#sec-3` and `#sec-1`.
+
+![Swagger UI at /docs listing the health, session, trace and chat endpoints](figures/screenshot_swagger_ui.png)
+
+![GET /sessions/{id}/traces for the live session: turn 1 stores the pending query, turn 2 reads it, filters retrieval to wheat and passes citation validation](figures/screenshot_session_traces.png)
 
 # 6. Five Executed Scenarios (real outputs)
 
-The transcripts below were produced by `python scripts/run_scenarios.py` against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on 27 Nov 2026 and are copied unedited from `evidence/transcripts/latest_scenarios.md`. Full JSON responses and `TurnTrace` records are in `evidence/transcripts/latest_scenarios.json`.
+The transcripts below were produced by `python scripts/run_scenarios.py` against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on 27 Nov 2026 and are copied unedited from `evidence/transcripts/latest_scenarios.md`. Full JSON responses and `TurnTrace` records are in `evidence/transcripts/latest_scenarios.json`. A re-run on 9 Dec 2026 on macOS (`evidence/transcripts/scenarios_20261209T035523Z.md`) produced the same actions, answers and citations; only session IDs, timestamps and latencies differ.
 
 
 - **Generated (UTC):** `2026-11-27T11:56:55.379732+00:00`
@@ -418,13 +422,13 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 
 ## 7.2 Automated Test Suite
 
-20 pytest tests cover the API, orchestrator, retrieval/RAG, state continuity and negative cases. Log from the team's run (`evidence/test-results/pytest_results.txt`):
+20 pytest tests cover the API, orchestrator, retrieval/RAG, state continuity and negative cases. Log from the re-run on 9 Dec 2026 on macOS (`evidence/test-results/pytest_results.txt`); `ruff check src tests scripts` also passed:
 
 ```text
 ============================= test session starts ==============================
-platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- <repo>/.venv/bin/python
+platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /Users/abhinavmandloi/Documents/Sem3Projects/Conversational AI Assingment 1/.venv/bin/python
 cachedir: .pytest_cache
-rootdir: <repo>
+rootdir: /Users/abhinavmandloi/Documents/Sem3Projects/Conversational AI Assingment 1
 configfile: pyproject.toml
 testpaths: tests
 plugins: anyio-4.16.0
@@ -451,7 +455,7 @@ tests/test_retrieval_and_rag.py::test_citation_validator_rejects_missing_or_hall
 tests/test_state_continuity.py::test_clarification_flow_preserves_pending_query_and_resolves_on_crop_reply PASSED [ 95%]
 tests/test_state_continuity.py::test_bounded_message_history_and_trace_persistence PASSED [100%]
 
-============================== 20 passed in 1.11s ==============================
+============================== 20 passed in 1.93s ==============================
 ```
 
 ## 7.3 Observed Limitations and Failure Modes
@@ -482,8 +486,9 @@ tests/test_state_continuity.py::test_bounded_message_history_and_trace_persisten
 | `203b368` | feat: implement L6 Chroma semantic retrieval and L7-L8 grounded RAG |
 | `6d4435a` | test,docs,evidence: add pytest suite, scenario scripts, evidence, and P35 docs |
 | `e298019` | test,evidence: refresh Phase I verification artifacts |
+| `a56cc6c` | docs,report: add Phase I report PDF, rendered diagrams, AI-use disclosure and contribution note |
 
-These were generated with an AI coding assistant and committed by Abhinav Mandloi (see Section 10). Each member's own review and adaptation commits are to be listed in the matrix above.
+These were generated with AI assistants and committed by Abhinav Mandloi (see Section 10); a later commit adds the live-run screenshots, re-run evidence, the PDF build script and the submission checklist. Each member's own review and adaptation commits are to be listed in the matrix above.
 
 # 9. Reproduction Instructions, URLs and References
 

@@ -1,0 +1,192 @@
+# Live API session — 2026-12-09T03:55:44Z, macOS, AGRI_LLM_MODE=local-only
+$ curl -s http://127.0.0.1:8000/health
+{
+    "status": "ok",
+    "project": "P35 - Agricultural Knowledge Navigator",
+    "llm_mode": "local-only",
+    "embedding_backend": "sentence-transformers",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "indexed_chunks": 24,
+    "sqlite_ok": true,
+    "chroma_ok": true,
+    "supported_crops": [
+        "wheat",
+        "rice",
+        "tomato",
+        "maize",
+        "potato"
+    ]
+}
+$ curl -s -X POST http://127.0.0.1:8000/sessions
+{
+    "session_id": "sess-4d810466754b",
+    "created_at": "2026-12-09T03:55:44.662215+00:00",
+    "active_crop_type": null,
+    "pending_clarification": false,
+    "turn_count": 0
+}
+$ curl -s -X POST http://127.0.0.1:8000/chat -d {"session_id": "sess-4d810466754b", "message": "Why are lower leaves turning yellow?"}
+{
+    "session_id": "sess-4d810466754b",
+    "turn_number": 1,
+    "intent": "crop_care_query",
+    "action": "CLARIFY_CROP",
+    "active_crop_type": null,
+    "clarification_needed": true,
+    "answer": "To retrieve accurate crop-care educational guidance, could you please clarify **which crop type** you are asking about?\n\nCurrently supported crops in the educational corpus: **wheat, rice, tomato, maize, potato** (or ask a general soil/irrigation/IPM question).",
+    "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+    "citations": [],
+    "confidence": 0.85,
+    "refused": false,
+    "refusal_reason": null,
+    "warnings": [],
+    "trace": {
+        "trace_id": "tr-69c6552800bc",
+        "session_id": "sess-4d810466754b",
+        "turn_number": 1,
+        "normalized_input": "Why are lower leaves turning yellow?",
+        "intent": "crop_care_query",
+        "selected_action": "CLARIFY_CROP",
+        "active_crop_before": null,
+        "active_crop_after": null,
+        "clarification_pending_before": false,
+        "clarification_pending_after": true,
+        "memory_reads": {
+            "active_crop_type": null,
+            "pending_clarification": false,
+            "pending_query": null,
+            "history_messages_loaded": 0
+        },
+        "memory_writes": {
+            "active_crop_type": null,
+            "pending_clarification": true,
+            "pending_query": "Why are lower leaves turning yellow?"
+        },
+        "retrieval_query": null,
+        "retrieval_crop_filter": null,
+        "retrieval_candidates": [],
+        "chosen_sources": [],
+        "citation_validation_passed": true,
+        "validation_result": "clarification_requested",
+        "llm_mode_requested": "local-only",
+        "llm_mode_used": "local-only",
+        "latency_ms": 0.82,
+        "error_class": null,
+        "timestamp": "2026-12-09T03:55:44.709905+00:00"
+    }
+}
+$ curl -s -X POST http://127.0.0.1:8000/chat -d {"session_id": "sess-4d810466754b", "message": "wheat"}
+{
+    "session_id": "sess-4d810466754b",
+    "turn_number": 2,
+    "intent": "crop_clarification_reply",
+    "action": "RETRIEVE_AND_ANSWER",
+    "active_crop_type": "wheat",
+    "clarification_needed": false,
+    "answer": "Based on the permitted educational documents for **wheat**:\n\n- **[DOC-WHEAT-01#sec-2] Section 2: Recognizing Leaf Yellowing and Nutrient Indicators:** Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing on younger upper leaves may point to micronutrient availability constraints in high-pH soils, such as iron or zinc limitations.\n- **[DOC-WHEAT-01#sec-3] Section 3: Scouting for Wheat Rust and Foliar Diseases:** Wheat rusts\u2014including yellow (stripe) rust, brown (leaf) rust, and black (stem) rust\u2014are fungal diseases monitored through routine field scouting. Stripe rust typically appears as linear rows of yellow-orange pustules along leaf veins during cool, humid weather, whereas leaf rust forms scattered orange-brown pustules.\n\n*Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+    "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+    "citations": [
+        {
+            "source_id": "DOC-WHEAT-01#sec-2",
+            "doc_id": "DOC-WHEAT-01",
+            "title": "Wheat Crop-Care Educational Guide",
+            "crop_type": "wheat",
+            "section": "Section 2: Recognizing Leaf Yellowing and Nutrient Indicators",
+            "similarity_score": 0.6968,
+            "excerpt": "Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing..."
+        },
+        {
+            "source_id": "DOC-WHEAT-01#sec-3",
+            "doc_id": "DOC-WHEAT-01",
+            "title": "Wheat Crop-Care Educational Guide",
+            "crop_type": "wheat",
+            "section": "Section 3: Scouting for Wheat Rust and Foliar Diseases",
+            "similarity_score": 0.5067,
+            "excerpt": "Wheat rusts\u2014including yellow (stripe) rust, brown (leaf) rust, and black (stem) rust\u2014are fungal diseases monitored through routine field scouting. Stripe rust typically appears as linear rows of yellow-orange pustules al..."
+        },
+        {
+            "source_id": "DOC-WHEAT-01#sec-1",
+            "doc_id": "DOC-WHEAT-01",
+            "title": "Wheat Crop-Care Educational Guide",
+            "crop_type": "wheat",
+            "section": "Section 1: Critical Irrigation Stages in Wheat",
+            "similarity_score": 0.4138,
+            "excerpt": "Wheat requires balanced soil moisture rather than continuous standing water. In educational agronomy references, crown root initiation (around 20 to 25 days after sowing) is considered the most moisture-sensitive stage b..."
+        }
+    ],
+    "confidence": 0.6968,
+    "refused": false,
+    "refusal_reason": null,
+    "warnings": [],
+    "trace": {
+        "trace_id": "tr-7875ee9457ee",
+        "session_id": "sess-4d810466754b",
+        "turn_number": 2,
+        "normalized_input": "wheat",
+        "intent": "crop_clarification_reply",
+        "selected_action": "RETRIEVE_AND_ANSWER",
+        "active_crop_before": null,
+        "active_crop_after": "wheat",
+        "clarification_pending_before": true,
+        "clarification_pending_after": false,
+        "memory_reads": {
+            "active_crop_type": null,
+            "pending_clarification": true,
+            "pending_query": "Why are lower leaves turning yellow?",
+            "history_messages_loaded": 2
+        },
+        "memory_writes": {
+            "active_crop_type": "wheat",
+            "pending_clarification": false,
+            "pending_query": null
+        },
+        "retrieval_query": "wheat: Why are lower leaves turning yellow?",
+        "retrieval_crop_filter": "wheat",
+        "retrieval_candidates": [
+            {
+                "source_id": "DOC-WHEAT-01#sec-2",
+                "doc_id": "DOC-WHEAT-01",
+                "crop_type": "wheat",
+                "section": "Section 2: Recognizing Leaf Yellowing and Nutrient Indicators",
+                "score": 0.6968,
+                "accepted": true
+            },
+            {
+                "source_id": "DOC-WHEAT-01#sec-3",
+                "doc_id": "DOC-WHEAT-01",
+                "crop_type": "wheat",
+                "section": "Section 3: Scouting for Wheat Rust and Foliar Diseases",
+                "score": 0.5067,
+                "accepted": true
+            },
+            {
+                "source_id": "DOC-WHEAT-01#sec-1",
+                "doc_id": "DOC-WHEAT-01",
+                "crop_type": "wheat",
+                "section": "Section 1: Critical Irrigation Stages in Wheat",
+                "score": 0.4138,
+                "accepted": true
+            },
+            {
+                "source_id": "DOC-WHEAT-01#sec-4",
+                "doc_id": "DOC-WHEAT-01",
+                "crop_type": "wheat",
+                "section": "Section 4: Post-Harvest Moisture and Grain Storage Hygiene",
+                "score": 0.3542,
+                "accepted": true
+            }
+        ],
+        "chosen_sources": [
+            "DOC-WHEAT-01#sec-2",
+            "DOC-WHEAT-01#sec-3",
+            "DOC-WHEAT-01#sec-1"
+        ],
+        "citation_validation_passed": true,
+        "validation_result": "passed",
+        "llm_mode_requested": "local-only",
+        "llm_mode_used": "local-only",
+        "latency_ms": 98.68,
+        "error_class": null,
+        "timestamp": "2026-12-09T03:55:44.827148+00:00"
+    }
+}

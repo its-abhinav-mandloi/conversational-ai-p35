@@ -39,7 +39,7 @@ A context-aware, local-first FastAPI conversational assistant that retrieves edu
 ├── tests/                   # Deterministic pytest suite (20 tests)
 ├── evidence/                # Real generated transcripts & pytest logs
 ├── docs/                    # Scope, architecture, use cases, tech choices, provenance, AI disclosure
-└── report/                  # Report template for final PDF assembly
+└── report/                  # Phase I report (Markdown source + PDF), figures, template
 ```
 
 ---
@@ -128,6 +128,38 @@ ruff check src tests scripts
 ---
 
 ## 8. Team Ownership Completion Steps
-Before submitting `Group_92_A1_PhaseI_Report.pdf`:
-1. Each member (`Ravi`, `Pritish`, `Siddarth`, `Abhinav`) must review, test, and make real commits for their assigned files in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).
-2. Record the 12–20 minute group Microsoft Stream demo, update [`STREAM_LINK.txt`](STREAM_LINK.txt), and fill timestamps/commit hashes/screenshots in [`report/REPORT_TEMPLATE.md`](report/REPORT_TEMPLATE.md).
+Before submitting `Group_92_A1_PhaseI_Report.pdf`, work through [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md). In short:
+1. Each member (`Ravi`, `Pritish`, `Siddarth`, `Abhinav`) reviews, tests and makes real commits for their assigned files in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md), under their own Git identity.
+2. Record the 12–20 minute group Microsoft Stream demo, update [`STREAM_LINK.txt`](STREAM_LINK.txt), and fill timestamps, commit hashes, the coordinator and the declarations in [`report/Group_92_A1_PhaseI_Report.md`](report/Group_92_A1_PhaseI_Report.md), then rebuild the PDF.
+
+---
+
+## 9. Giving Group Members Commit Access
+The repository is owned by a personal GitHub account, so only the owner can add people.
+
+**Owner (one-time):**
+1. Open `https://github.com/its-abhinav-mandloi/conversational-ai-p35/settings/access` (repo **Settings → Collaborators** → **Add people**).
+2. Search each teammate's GitHub username or email and send the invite. On a personal repo every collaborator gets write (push) access.
+3. Invites expire after 7 days; resend from the same page if needed.
+
+**Each teammate:**
+1. Accept the invite from the email or from `https://github.com/its-abhinav-mandloi/conversational-ai-p35/invitations`.
+2. Set your own Git identity once, so the commits count as yours:
+   ```bash
+   git config --global user.name "Your Name"
+   git config --global user.email "your-github-or-bits-email"
+   ```
+3. Clone, work on a branch, and push:
+   ```bash
+   git clone https://github.com/its-abhinav-mandloi/conversational-ai-p35.git
+   cd conversational-ai-p35
+   git checkout -b <yourname>/<component>
+   # edit, then run: pytest -q && ruff check src tests scripts
+   git commit -am "feat(<component>): <what you changed>"
+   git push -u origin <yourname>/<component>
+   ```
+4. Open a pull request on GitHub and ask another member to review it (this doubles as the cross-module review in `CONTRIBUTIONS.md`). Merge into `main` after review.
+
+GitHub asks for a personal access token or SSH key instead of a password when pushing over HTTPS; `gh auth login` sets this up.
+
+**Without collaborator access:** a teammate can fork the repo, push to their fork and open a pull request; the commit keeps their authorship when it is merged (use "Rebase and merge" or "Create a merge commit", not "Squash", to keep each author's commits).
