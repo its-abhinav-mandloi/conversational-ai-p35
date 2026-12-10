@@ -1,6 +1,6 @@
-# System Architecture — P35: Agricultural Knowledge Navigator
+# System architecture — P35: Agricultural Knowledge Navigator
 
-## 1. End-to-End Request & Decision Flow (L1–L3, L6, L7–L8)
+## 1. Request and decision flow (L1–L3, L6, L7–L8)
 
 ```mermaid
 flowchart TD
@@ -29,7 +29,7 @@ flowchart TD
     SW --> RESP["Typed ChatResponse (answer, citations, disclaimer, trace)"]
 ```
 
-## 2. Component & Conversation-State Data Flow
+## 2. Components and conversation-state data flow
 
 ```mermaid
 flowchart LR
@@ -49,24 +49,24 @@ flowchart LR
     REPO <-->|parameterized SQL transactions| SQLITE["data/processed/agri_navigator.db (SQLite)"]
 ```
 
-## 3. Component Interfaces & Responsibilities
+## 3. Components
 
-| Component | File | Inputs | Outputs | Responsibility |
+| Component | File | Input | Output | What it does |
 |---|---|---|---|---|
-| API Layer | `src/agri_navigator/api.py` | HTTP JSON (`ChatRequest`, `session_id`) | `HealthResponse`, `SessionCreateResponse`, `SessionDetailResponse`, `ChatResponse`, `list[TurnTrace]` | Request routing, dependency container wiring, HTTP 400/404 mapping, OpenAPI `/docs`. |
-| Orchestrator (L1–L3) | `src/agri_navigator/orchestrator.py` | `session_id`, `raw_message`, `llm_mode_override` | `ChatResponse` + `TurnTrace` | Input normalization, safety/prescriptive screening, explicit goal/action loop, multi-turn clarification continuity, JSON logging. |
-| Repository | `src/agri_navigator/repository.py` | `session_id`, turn updates, `TurnTrace` | `SessionState`, `SessionDetailResponse`, `list[TurnTrace]` | Transactional parameterized SQLite persistence for `sessions`, `messages` (bounded), and `trace_events`. |
-| Semantic Retriever (L6) | `src/agri_navigator/retrieval.py` | `query`, `crop_filter`, `top_k`, `min_similarity` | `(list[RetrievedChunk], list[RetrievalCandidate])` | Deterministic frontmatter + heading chunking (`DOC-ID#sec-N`), `all-MiniLM-L6-v2` embeddings, Chroma cosine query, thresholding. |
-| Grounded Synthesizer (L7–L8) | `src/agri_navigator/grounded_answer.py` | `query`, `crop_label`, accepted `RetrievedChunk`s | `GroundedAnswerResult` | Evidence-only answer composition, `[DOC-ID#sec-N]` inline citations, post-generation `validate_citations`, non-prescriptive disclaimer, safe optional-LLM fallback. |
-| Domain Taxonomy | `src/agri_navigator/domain_data.py` | Normalized text | Crop alias, unsupported crop, prescriptive/greeting/agri flags | Deterministic domain guardrails and crop vocabulary mapping (`wheat`, `rice`, `tomato`, `maize`, `potato`, `general`). |
+| API | `src/agri_navigator/api.py` | HTTP JSON (`ChatRequest`, `session_id`) | `HealthResponse`, `SessionCreateResponse`, `SessionDetailResponse`, `ChatResponse`, `list[TurnTrace]` | Defines the routes, builds the shared objects at startup, maps errors to HTTP 400, 404 and 409, and serves Swagger UI at `/docs`. |
+| Orchestrator (L1–L3) | `src/agri_navigator/orchestrator.py` | `session_id`, `raw_message`, `llm_mode_override` | `ChatResponse` with its `TurnTrace` | Cleans the input, runs the guardrail checks, picks the action, carries the crop question across turns, and logs each turn as JSON. |
+| Repository | `src/agri_navigator/repository.py` | `session_id`, turn updates, `TurnTrace` | `SessionState`, `SessionDetailResponse`, `list[TurnTrace]` | Stores sessions, recent messages and traces in SQLite with parameterized SQL. Each turn is saved in one transaction. |
+| Retriever (L6) | `src/agri_navigator/retrieval.py` | `query`, `crop_filter`, `top_k`, `min_similarity` | `(list[RetrievedChunk], list[RetrievalCandidate])` | Splits the documents into sections (`DOC-ID#sec-N`), embeds them with `all-MiniLM-L6-v2`, queries Chroma and applies the threshold. |
+| Answer writer (L7–L8) | `src/agri_navigator/grounded_answer.py` | `query`, `crop_label`, accepted `RetrievedChunk`s | `GroundedAnswerResult` | Writes the answer from the retrieved sections only, adds `[DOC-ID#sec-N]` citations and the non-prescriptive note, checks the citations (`validate_citations`), and falls back to `local-only` if the optional LLM fails. |
+| Domain rules | `src/agri_navigator/domain_data.py` | Normalized text | Crop name, unsupported crop, prescriptive / greeting / farming flags | Keyword and regex rules for the crop names (`wheat`, `rice`, `tomato`, `maize`, `potato`, `general`) and the guardrails for unsupported crops and dosage requests. |
 
-## 4. State Read & Update Points
-1. **Session Creation (`POST /sessions`):** Inserts a row in `sessions` with `active_crop_type = NULL`, `pending_clarification = 0`, `pending_query = NULL`, `turn_count = 0`.
-2. **Pre-Decision Read (`orchestrator.handle_turn`):** Reads `SessionState` and bounded `get_recent_messages` (up to `2 * max_history_turns` rows) before selecting an action.
-3. **Clarification Pending Write (`CLARIFY_CROP`):** Sets `pending_clarification = 1` and stores the user's normalized question in `pending_query` so the next turn retains the original symptom.
-4. **Clarification Resolution & Follow-Up (`RETRIEVE_AND_ANSWER`):** Reads `pending_query` + newly supplied crop (or inherits `active_crop_type` on follow-ups), clears `pending_clarification = 0` and `pending_query = NULL`, updates `active_crop_type`, appends both messages, and writes `TurnTrace` atomically inside one SQLite transaction.
+## 4. When state is read and updated
+1. **New session (`POST /sessions`):** adds a `sessions` row with `active_crop_type = NULL`, `pending_clarification = 0`, `pending_query = NULL` and `turn_count = 0`.
+2. **Before deciding (`orchestrator.handle_turn`):** reads the `SessionState` and the most recent messages (`get_recent_messages`, up to `2 * max_history_turns` rows).
+3. **Asking for the crop (`CLARIFY_CROP`):** sets `pending_clarification = 1` and saves the user's question in `pending_query`, so the next turn still has it. If the reply is not a crop, the question stays saved and the bot asks again.
+4. **Answering (`RETRIEVE_AND_ANSWER`):** uses the saved `pending_query` with the crop the user just named (or the `active_crop_type` for a follow-up), sets `pending_clarification = 0` and `pending_query = NULL`, updates `active_crop_type`, and saves both messages and the `TurnTrace` in one SQLite transaction.
 
-## 5. Latency, Reliability, and Cost Trade-Offs
-- **Latency:** Model weights (`all-MiniLM-L6-v2`, 384-dim) are loaded once at app startup (`AppContainer`); per-turn retrieval + local extractive synthesis executes in ~10–150 ms locally after warm-up, avoiding external network round-trips.
-- **Reliability:** `local-only` mode is deterministic and works offline once the model is cached. If optional `openai` or `ollama` mode is selected while unconfigured/unreachable, `ProviderUnavailableError` is caught, recorded in `TurnTrace.error_class`, and safely falls back to `local-only` grounded synthesis.
-- **Cost:** Zero API token cost in default `local-only` mode. Storage footprint is lightweight (~24 indexed educational chunks in Chroma + compact SQLite database).
+## 5. Latency, reliability and cost
+- **Latency:** the MiniLM model (`all-MiniLM-L6-v2`, 384 dimensions) is loaded once when the app starts (`AppContainer`). After that, every turn took under 75 ms in the 10 Dec scenario runs on macOS and on the Prayogshala lab, with no network calls.
+- **Reliability:** `local-only` mode gives the same answer for the same input and works offline once the model is cached. If `openai` or `ollama` is selected but not configured or not reachable, the turn records `ProviderUnavailableError` in `TurnTrace.error_class` and answers in `local-only` mode (NEG-02).
+- **Cost:** no API cost in the default `local-only` mode. The index holds 24 sections and the SQLite file stays small.

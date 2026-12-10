@@ -2,22 +2,22 @@
 
 **Course:** Conversational AI (`S1-26_AIMLCZG521`) — Assignment 1, Phase I  
 **Group:** Group_92  
-**Topic Calculation:** `((5029 + 5686 + 5446 + 5473) mod 50) + 1 = (21634 mod 50) + 1 = 35` -> **P35**
+**Project number:** `((5029 + 5686 + 5446 + 5473) mod 50) + 1 = (21634 mod 50) + 1 = 35` -> **P35**
 
-A context-aware, local-first FastAPI conversational assistant that retrieves educational crop-care guidance from a vetted synthetic corpus, asks clarifying questions when crop type is unspecified across turns, synthesizes non-prescriptive answers with inline section citations (`[DOC-ID#sec-N]`), and explicitly refuses unsupported or prescriptive requests.
+A FastAPI chatbot that answers crop-care questions from a small set of synthetic educational documents. If a question doesn't say which crop, it asks, and answers the original question once the user replies. Answers cite the document sections they use (`[DOC-ID#sec-N]`). It refuses dosage and spray-schedule requests and questions the documents don't cover. It runs locally and needs no API key.
 
 ---
 
-## 1. Implemented Capabilities (L1–L3 + L6, L7–L8)
-- **L1–L3 Core Conversation Workflow:**
-  - Input normalization & validation (`normalize_user_input`), controlled Pydantic response schema (`ChatResponse`), explicit goal/action decision loop (`CLARIFY_CROP`, `RETRIEVE_AND_ANSWER`, `REFUSE_PRESCRIPTIVE_REQUEST`, `REFUSE_INSUFFICIENT_EVIDENCE`, `GREET_OR_HELP`).
-  - Transactional SQLite session state (`active_crop_type`, `pending_clarification`, `pending_query`, bounded message history) and structured JSON `TurnTrace` logging.
-- **L6 Semantic Retrieval:**
-  - Deterministic frontmatter + markdown section chunker (`24` chunks across `6` synthetic educational documents in `data/raw/`).
-  - Local embeddings via `sentence-transformers/all-MiniLM-L6-v2` (with zero-network `hashed-local` fallback option) stored in a persistent `ChromaDB` cosine index (`data/processed/chroma_db`), supporting top-$k$ retrieval, crop-type metadata filtering, and similarity thresholding (`>= 0.32`).
-- **L7–L8 Grounded RAG:**
-  - Evidence-only answer composition in deterministic `local-only` mode (no API key required) plus optional `openai` and `ollama` adapters that safely fall back to `local-only` if credentials or local servers are unavailable.
-  - Post-generation citation verification (`validate_citations`) and mandatory non-prescriptive educational disclaimer.
+## 1. What is implemented (L1–L3 + L6, L7–L8)
+- **L1–L3 conversation workflow:**
+  - Input cleaning and checks (`normalize_user_input`), a typed response (`ChatResponse`), and one action chosen per turn: `CLARIFY_CROP`, `RETRIEVE_AND_ANSWER`, `REFUSE_PRESCRIPTIVE_REQUEST`, `REFUSE_INSUFFICIENT_EVIDENCE` or `GREET_OR_HELP`.
+  - Session state in SQLite (`active_crop_type`, `pending_clarification`, `pending_query`, recent messages), saved in one transaction per turn, and a JSON `TurnTrace` for every turn.
+- **L6 semantic retrieval:**
+  - The `6` documents in `data/raw/` are split into `24` sections.
+  - The sections are embedded locally with `sentence-transformers/all-MiniLM-L6-v2` and stored in Chroma (`data/processed/chroma_db`). A search returns the top 4 sections, filtered by crop, and keeps only matches with similarity of at least `0.32`. A `hashed-local` embedder is available for machines that can't download the model.
+- **L7–L8 grounded RAG:**
+  - The default `local-only` mode writes the answer from the retrieved sections, with no API key. The optional `openai` and `ollama` modes fall back to `local-only` when they are not available.
+  - Citations are checked after the answer is written (`validate_citations`), and every answer ends with a note that it is educational, not a prescription.
 
 ---
 
@@ -25,28 +25,28 @@ A context-aware, local-first FastAPI conversational assistant that retrieves edu
 ```text
 ├── src/agri_navigator/
 │   ├── api.py               # FastAPI routes (/health, /sessions, /chat, /docs)
-│   ├── config.py            # Environment-safe Pydantic settings
+│   ├── config.py            # Settings from environment variables
 │   ├── schemas.py           # Typed request, response, citation, and trace models
-│   ├── orchestrator.py      # Goal/action decision loop & response validation
-│   ├── retrieval.py         # L6 chunking, embeddings, Chroma index & search
-│   ├── grounded_answer.py   # L7-L8 grounded RAG & citation validation
-│   ├── repository.py        # Transactional SQLite persistence
-│   └── domain_data.py       # Crop taxonomy & non-prescriptive safety rules
-├── data/raw/                # 6 synthetic educational markdown guides (CC0-1.0)
+│   ├── orchestrator.py      # Picks the action for each turn and checks the response
+│   ├── retrieval.py         # L6 chunking, embeddings, Chroma index and search
+│   ├── grounded_answer.py   # L7-L8 answer writing and citation checks
+│   ├── repository.py        # SQLite storage
+│   └── domain_data.py       # Crop names and guardrail rules
+├── data/raw/                # 6 synthetic educational documents (CC0-1.0)
 ├── scripts/
-│   ├── initialise_data.py   # Deterministic SQLite + Chroma initialization
-│   ├── run_scenarios.py     # Executes SC-01..SC-05, NEG-01..NEG-02 and LIM-01..LIM-04
+│   ├── initialise_data.py   # Builds the SQLite database and the Chroma index
+│   ├── run_scenarios.py     # Runs SC-01..SC-05, NEG-01..NEG-02 and LIM-01..LIM-04
 │   └── probe_guardrails.py  # 12 guardrail probes through the API (evidence/guardrail_probes/)
-├── tests/                   # Deterministic pytest suite (82 tests)
-├── evidence/                # Real generated transcripts & pytest logs
+├── tests/                   # pytest suite (82 tests)
+├── evidence/                # Test logs, scenario transcripts, probe runs, Prayogshala run
 ├── docs/                    # Scope, architecture, use cases, tech choices, provenance, AI disclosure
 └── report/                  # Phase I report (Markdown source + PDF), figures, template
 ```
 
 ---
 
-## 3. Prerequisites & Installation
-- Python **3.11+** (tested on Python `3.12.14`)
+## 3. Setup
+- Python **3.11+** (tested on Python 3.11 and 3.12)
 
 ```bash
 python3 -m venv .venv
@@ -59,88 +59,84 @@ cp .env.example .env
 
 ---
 
-## 4. Data Initialization & Running the Server
+## 4. Building the index and running the server
 
-1. **Build the SQLite database and Chroma vector index:**
+1. **Build the SQLite database and the Chroma index:**
 ```bash
 python scripts/initialise_data.py
 ```
 
-2. **Start the FastAPI server (one documented run command):**
+2. **Start the server:**
 ```bash
 PYTHONPATH=src uvicorn agri_navigator.api:app --host 127.0.0.1 --port 8000
 ```
 
-Interactive OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
+Swagger UI: `http://127.0.0.1:8000/docs`.
 
-The database and retrieval index are initialized during application startup, so importing
-`agri_navigator.api` does not load a model or create storage. In Python tests and scripts,
-use `with TestClient(create_app(settings)) as client:` to run that startup step.
-`Settings` accepts both Python field names (for example, `sqlite_path=...`) and the
-documented environment variables (`AGRI_SQLITE_PATH`). Explicit constructor values
-take precedence over environment values.
+The database and the index are set up when the app starts, not when `agri_navigator.api`
+is imported. In tests and scripts, use `with TestClient(create_app(settings)) as client:`
+so that the startup step runs. `Settings` accepts Python field names (for example
+`sqlite_path=...`) as well as the environment variables (`AGRI_SQLITE_PATH`); values
+passed in code win over the environment.
 
 ---
 
-## 5. API Usage Examples (Reproducing Multi-Turn Clarification)
+## 5. Trying the API (the crop question over two turns)
 
 ```bash
-# 1. Check readiness
+# 1. Check that the server is up
 curl -s http://127.0.0.1:8000/health | python3 -m json.tool
 
 # 2. Create a session
 SESSION_ID=$(curl -s -X POST http://127.0.0.1:8000/sessions | python3 -c "import sys,json; print(json.load(sys.stdin)['session_id'])")
 
-# 3. Turn 1: Missing crop type triggers CLARIFY_CROP
+# 3. Turn 1: no crop named, so the bot asks which crop (CLARIFY_CROP)
 curl -s -X POST http://127.0.0.1:8000/chat \
   -H "Content-Type: application/json" \
   -d "{\"session_id\": \"$SESSION_ID\", \"message\": \"Why are lower leaves turning yellow?\"}" | python3 -m json.tool
 
-# 4. Turn 2: Clarify crop type -> resolves pending query with cited wheat guidance
+# 4. Turn 2: reply "wheat"; the bot answers the saved question with wheat citations
 curl -s -X POST http://127.0.0.1:8000/chat \
   -H "Content-Type: application/json" \
   -d "{\"session_id\": \"$SESSION_ID\", \"message\": \"wheat\"}" | python3 -m json.tool
 
-# 5. Inspect persisted session state & structured traces
+# 5. Look at the trace saved for each turn
 curl -s http://127.0.0.1:8000/sessions/$SESSION_ID/traces | python3 -m json.tool
 ```
 
 ---
 
-## 6. Running Scenarios, Tests, and Linter
+## 6. Scenarios, tests and lint
 
 ```bash
-# Execute all 5 functional scenarios + 2 negative scenarios and save evidence
+# Run the 5 scenarios, 2 negative cases and 4 limitation probes (writes evidence/transcripts/)
 python scripts/run_scenarios.py
 
-# Run the full deterministic pytest suite
+# Tests
 pytest -v
 
-# Run ruff lint checks
+# Lint
 ruff check src tests scripts
 ```
 
-### Evidence Locations
-- Scenario transcripts & JSON traces: [`evidence/transcripts/latest_scenarios.md`](evidence/transcripts/latest_scenarios.md) and [`evidence/transcripts/latest_scenarios.json`](evidence/transcripts/latest_scenarios.json)
-- Pytest execution log: [`evidence/test-results/pytest_results.txt`](evidence/test-results/pytest_results.txt)
+### Where the evidence is
+- Scenario transcripts and JSON traces: [`evidence/transcripts/latest_scenarios.md`](evidence/transcripts/latest_scenarios.md) and [`evidence/transcripts/latest_scenarios.json`](evidence/transcripts/latest_scenarios.json)
+- Final pytest run (82 passed): [`evidence/test-results/pytest_results_integrated_20261210.txt`](evidence/test-results/pytest_results_integrated_20261210.txt); earlier runs are in the same folder
 - Run on the BITS Prayogshala GPU lab (82 tests passed, scenarios, 12/12 guardrail probes, live API session): [`evidence/prayogshala/README.md`](evidence/prayogshala/README.md)
-- Architecture & use-case specs: [`docs/architecture.md`](docs/architecture.md), [`docs/use_cases.md`](docs/use_cases.md), [`docs/project_scope.md`](docs/project_scope.md)
+- Design documents: [`docs/architecture.md`](docs/architecture.md), [`docs/use_cases.md`](docs/use_cases.md), [`docs/project_scope.md`](docs/project_scope.md)
 
 ---
 
-## 7. Safety, Limitations, and AI Disclosure
-- **Non-Prescriptive Safety:** The system provides educational crop-care summaries only and refuses chemical dosage, mixing ratio, or spray-schedule requests.
-- **Corpus Scope:** Limited to five crops (`wheat`, `rice`, `tomato`, `maize`, `potato`) plus general soil/irrigation/IPM fundamentals. Unindexed crops and unrelated topics are refused with zero citations.
-- **Offline Mode:** Runs offline in `AGRI_LLM_MODE=local-only` once `all-MiniLM-L6-v2` is cached locally. Optional `openai`/`ollama` providers are disabled unless configured and fall back safely if unavailable.
-- **AI Disclosure:** See [`docs/ai_use_disclosure.md`](docs/ai_use_disclosure.md).
+## 7. Safety, limits and AI use
+- **Not prescriptive:** answers are educational summaries. The bot refuses requests for doses, mixing ratios, spray schedules or product choices.
+- **Small corpus:** five crops (`wheat`, `rice`, `tomato`, `maize`, `potato`) plus general soil, irrigation and IPM basics. Other crops and unrelated topics are refused with no citations.
+- **Offline:** runs offline in `AGRI_LLM_MODE=local-only` once `all-MiniLM-L6-v2` has been downloaded. The `openai` and `ollama` modes are off unless configured, and fall back to `local-only` if they are not available.
+- **AI use:** see [`docs/ai_use_disclosure.md`](docs/ai_use_disclosure.md).
 
 ---
 
-## 8. Team Ownership Completion Steps
-Before packaging the final single ZIP for the LMS, work through [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md). In short:
-1. Each member (`Ravi`, `Pritish`, `Siddarth`, `Abhinav`) reviews, tests and makes real commits for their assigned files in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md), under their own Git identity.
-2. Record the 12–20 minute group Microsoft Stream demo, update [`STREAM_LINK.txt`](STREAM_LINK.txt), and fill timestamps, commit hashes, the coordinator and the declarations in [`report/Group_92_A1_PhaseI_Report.md`](report/Group_92_A1_PhaseI_Report.md), then rebuild and inspect the PDF.
-3. Put the final PDF, source code, synthetic data, screenshots, test results, declarations, repository URL and Stream URL into one folder and upload it as a **single ZIP**. See the final packaging checklist in `SUBMISSION_CHECKLIST.md`.
+## 8. Before submitting
+All four members have committed their parts under their own Git identity (see [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)). What is still open is listed in [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md): mainly the 12–20 minute group video on Microsoft Stream (timestamps in report Section 8, link in [`STREAM_LINK.txt`](STREAM_LINK.txt) and report Section 9), the final PDF rebuild and tag, and the single ZIP for the LMS.
 
 ---
 
