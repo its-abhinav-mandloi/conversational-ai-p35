@@ -112,3 +112,29 @@ def test_retry_gives_up_after_repeated_conflicts(orchestrator, monkeypatch) -> N
     with pytest.raises(StaleSessionStateError):
         orch.handle_turn(session_id=sid, raw_message="Tell me about wheat irrigation")
     assert len(attempts) == 3
+
+
+def test_non_crop_reply_keeps_pending_question_and_reasks(orchestrator) -> None:
+    """'Why are leaves yellow?' -> 'I don't know' -> 'wheat' answers the original question."""
+    orch, repo, _ = orchestrator
+    sid = repo.create_session().session_id
+
+    t1 = orch.handle_turn(session_id=sid, raw_message="Why are leaves yellow?")
+    assert t1.action == "CLARIFY_CROP"
+
+    t2 = orch.handle_turn(session_id=sid, raw_message="I don't know")
+    assert t2.intent == "crop_clarification_reply"
+    assert t2.action == "CLARIFY_CROP"
+    assert t2.clarification_needed is True
+    assert t2.refused is False
+    assert "Why are leaves yellow?" in t2.answer
+    state = repo.get_session_state(sid)
+    assert state.pending_clarification is True
+    assert state.pending_query == "Why are leaves yellow?"
+
+    t3 = orch.handle_turn(session_id=sid, raw_message="wheat")
+    assert t3.intent == "crop_clarification_reply"
+    assert t3.action == "RETRIEVE_AND_ANSWER"
+    assert t3.active_crop_type == "wheat"
+    assert t3.trace.retrieval_query == "wheat: Why are leaves yellow?"
+    assert repo.get_session_state(sid).pending_query is None

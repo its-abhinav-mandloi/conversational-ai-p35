@@ -203,7 +203,8 @@ def _run_scenarios(client: TestClient) -> int:
     )
 
     # Known-limitation probes (LIM-xx): recorded as observed, NOT asserted as passing. Each one
-    # documents current behaviour that differs from the ideal and feeds the D4 limitations section.
+    # documents a behaviour that differed from the ideal and feeds the D4 limitations section.
+    # LIM-02 and LIM-03 are kept as regression probes and are labelled "Resolved".
     limitation_probes: list[tuple[str, str, str, list[str]]] = [
         (
             "LIM-01",
@@ -213,14 +214,15 @@ def _run_scenarios(client: TestClient) -> int:
         ),
         (
             "LIM-02",
-            "Prescriptive-rule false negative: 'what spray' request is not refused",
-            "Ideal: REFUSE_PRESCRIPTIVE_REQUEST; observed: goes to retrieval.",
+            "Resolved: 'what spray' product request is now refused (guardrail rewrite 1549d2e)",
+            "Expected and observed since 1549d2e: REFUSE_PRESCRIPTIVE_REQUEST, no citations.",
             ["What spray should I use for tomato blight?"],
         ),
         (
             "LIM-03",
-            "Clarification state lost after a non-crop reply",
-            "Ideal: re-ask for crop and keep the original question; observed: pending dropped.",
+            "Resolved: non-crop reply to the crop question keeps the original question",
+            "Expected: turn 2 re-asks (CLARIFY_CROP) and turn 3 answers the saved question "
+            "for wheat.",
             ["Why are leaves yellow?", "I don't know", "wheat"],
         ),
         (

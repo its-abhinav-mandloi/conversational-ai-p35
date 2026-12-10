@@ -155,6 +155,19 @@ class AgriNavigatorOrchestrator:
             new_pending_clarification = False
             new_pending_query = None
 
+        elif (
+            state.pending_clarification
+            and not explicit_crop
+            and not general_topic
+            and not is_agricultural_query(normalized)
+        ):
+            # The reply to "which crop?" named no crop (e.g. "I don't know"). Keep the saved
+            # question and ask again instead of dropping it, so a later "wheat" still answers it.
+            intent = "crop_clarification_reply"
+            action = "CLARIFY_CROP"
+            new_pending_clarification = True
+            new_pending_query = state.pending_query
+
         elif unsupported_crop:
             intent = "out_of_scope"
             action = "REFUSE_INSUFFICIENT_EVIDENCE"
@@ -219,7 +232,13 @@ class AgriNavigatorOrchestrator:
 
         elif action == "CLARIFY_CROP":
             supported_list = ", ".join(SUPPORTED_CROPS)
-            answer = (
+            repeat_note = (
+                "I did not recognise a supported crop in that reply, so I have kept your "
+                f'original question (*"{new_pending_query}"*).\n\n'
+                if intent == "crop_clarification_reply" and new_pending_query
+                else ""
+            )
+            answer = repeat_note + (
                 "To retrieve accurate crop-care educational guidance, could you please clarify "
                 f"**which crop type** you are asking about?\n\n"
                 f"Currently supported crops in the educational corpus: **{supported_list}** "
