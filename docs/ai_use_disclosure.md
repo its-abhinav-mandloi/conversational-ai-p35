@@ -26,7 +26,7 @@ The whole Phase I implementation was generated from one structured agent prompt,
 
 **Commits produced by the AI assistant:** `5a4e6bd`, `b9781ee`, `203b368`, `6d4435a`, `e298019` (committed by Abhinav Mandloi).
 
-**Manual verification and changes by the team:** `[TEAM-TO-FILL — remaining members list what they reviewed, changed, re-ran and verified in their own module, with commit IDs]`
+**Manual verification and changes by the team:**
 
 - **Ravi (`2025aa05029`):** Reviewed `src/agri_navigator/config.py`, `src/agri_navigator/api.py`, `src/agri_navigator/schemas.py`, `tests/test_config.py`, and `tests/test_api.py`; fixed ignored Python settings overrides (`populate_by_name=True`) and moved storage/embedder initialization to the FastAPI `lifespan` startup hook (`a85d672`, 34 tests in `evidence/test-results/ravi_api_config_pytest.txt`). After integration on `e0d3862`, personally re-ran `.venv/bin/pytest -v` (82 passed in 24.08s, including all 17 API and config tests and the HTTP 409 conflict-retry test) and `.venv/bin/ruff check src tests scripts` (all checks passed) locally on macOS with Python 3.11.7 and the cached `all-MiniLM-L6-v2` model.
 
