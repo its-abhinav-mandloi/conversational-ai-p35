@@ -557,6 +557,8 @@ The whole Phase I implementation was generated from one structured agent prompt,
 - **Abhinav (`2025aa05473`):** Fixed sentence selection and the citation list in `grounded_answer.py` (`c8db46b`, `1732142`), tightened `validate_citations` (`7531c55`), mapped exhausted session retries to HTTP 409 and kept the pending crop question (`326dfe0`), reviewed `repository.py` (`docs/reviews/abhinav_review_repository_state.md`). Drafted with Claude; re-ran on macOS with MiniLM: 82 passed (`50a9886`).
 - **Pritish (`2025aa05686`):** Reviewed and can explain the guardrail rules in `domain_data.py` and the decision loop in `orchestrator.py`, including the pending-question change merged from `326dfe0`. Changes: probe script `39f6392`; rule fixes and 33 tests `1549d2e`, `c34dcb1`; cross-module review `a475c09`; `tests/conftest.py` fix `f292f38`. Ran on my Mac with MiniLM: the full suite (61 passed at `60799c5`; 75 passed at `3385202` after the conftest fix) and the guardrail probe (12/12). The before/after probe runs (4/12 → 12/12) and the regression comparison against the original rules were run by Claude in its sandbox.
 
+- **Siddarth (`2025aa05446`):** Added the stale-turn write guard and the 3-attempt turn retry in `repository.py`/`orchestrator.py`, the bounded-history fix, repository and state-continuity tests, and the `LIM` probes in `run_scenarios.py` (`f4582df`, PR #1). 
+
 ### 5. Individual AI-Use Declarations
 The brief requires every member to submit an individual AI-use declaration.
 
