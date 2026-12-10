@@ -62,6 +62,10 @@ _STOPWORDS = frozenset(
 )
 
 
+# A complete citation token, and any opening that looks like the start of one.
+_CITATION_TOKEN = re.compile(r"\[(DOC-[A-Z0-9]+(?:-[A-Z0-9]+)*(?:#sec-\d+)?)\]")
+_CITATION_OPENING = re.compile(r"\[\s*DOC-", re.IGNORECASE)
+
 # Number of retrieved chunks the deterministic local-only answer is written from.
 _LOCAL_ANSWER_CHUNKS = 2
 
@@ -140,12 +144,20 @@ def _build_citations(chunks: list[RetrievedChunk], limit: int = 3) -> list[Citat
 
 
 def validate_citations(answer_text: str, allowed_chunks: list[RetrievedChunk]) -> bool:
-    """Verify every cited source in answer_text is allowed and >= 1 citation exists."""
+    """Verify every cited source in answer_text is allowed and >= 1 citation exists.
+
+    A citation must be a complete bracketed token, ``[DOC-ID]`` or ``[DOC-ID#sec-N]``. Any
+    ``[DOC-`` opening that does not form such a token (no closing bracket, trailing junk after
+    the section number, lower-case IDs) makes the whole answer fail, so a malformed reference can
+    no longer pass by matching only its document-ID prefix.
+    """
     allowed_source_ids = {c.chunk_id for c in allowed_chunks}
     allowed_doc_ids = {c.doc_id for c in allowed_chunks}
 
-    cited_tokens = re.findall(r"\[(DOC-[A-Z0-9-]+(?:#sec-\d+)?)\b", answer_text)
+    cited_tokens = _CITATION_TOKEN.findall(answer_text)
     if not cited_tokens:
+        return False
+    if len(cited_tokens) != len(_CITATION_OPENING.findall(answer_text)):
         return False
     for token in cited_tokens:
         if token not in allowed_source_ids and token not in allowed_doc_ids:

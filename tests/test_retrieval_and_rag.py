@@ -128,3 +128,22 @@ def test_local_answer_citations_match_chunks_used_in_text() -> None:
     in_text = re.findall(r"\[(DOC-[A-Z0-9-]+#sec-\d+)\]", result.answer)
     assert listed == in_text == ["DOC-WHEAT-01#sec-2", "DOC-WHEAT-01#sec-3"]
     assert result.citation_validation_passed is True
+
+
+def test_citation_validator_rejects_malformed_or_unavailable_tokens() -> None:
+    allowed = [
+        _chunk("DOC-WHEAT-01#sec-1", "Section 1: Irrigation", _WHEAT_IRRIGATION_BODY, 0.8),
+    ]
+    # Complete, allowed tokens (section-level and document-level) pass.
+    assert validate_citations("Crown root stage [DOC-WHEAT-01#sec-1].", allowed) is True
+    assert validate_citations("See the wheat guide [DOC-WHEAT-01].", allowed) is True
+    # Junk after the section number, unclosed brackets, unavailable sections and lower-case
+    # IDs are all rejected, even when a valid citation is also present.
+    assert validate_citations("Claim [DOC-WHEAT-01#sec-999junk].", allowed) is False
+    assert validate_citations("Claim [DOC-WHEAT-01#sec-1 without closing.", allowed) is False
+    assert validate_citations("Claim [DOC-WHEAT-01#sec-9].", allowed) is False
+    assert (
+        validate_citations("Good [DOC-WHEAT-01#sec-1] and bad [DOC-WHEAT-01#sec-1x].", allowed)
+        is False
+    )
+    assert validate_citations("Claim [doc-wheat-01#sec-1].", allowed) is False
