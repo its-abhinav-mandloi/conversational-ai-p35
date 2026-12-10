@@ -28,8 +28,8 @@ the supplied LMS instructions.
 ## Available evidence
 
 - L1–L3 workflow, L6 semantic retrieval, L7–L8 grounded RAG with citation validation and refusals (`src/agri_navigator/`).
-- Integrated run on `53860d0` after merging PRs #1–#6: **82 passed** with MiniLM on macOS, Ruff passed (`evidence/test-results/pytest_results_integrated_20261210.txt`). Earlier runs: 20 (9 Dec, `pytest_results.txt`), 34 (Ravi, `ravi_api_config_pytest.txt`), 75 (after PRs #1–#4, Pritish).
-- Five scenarios plus two negative scenarios executed with real outputs (`evidence/transcripts/`), re-run on 9 Dec 2026 with identical actions, answers and citations.
+- Integrated run on `53860d0` after merging PRs #1–#6: **82 passed** with MiniLM on macOS, Ruff passed (`evidence/test-results/pytest_results_integrated_20261210.txt`). Earlier runs: 20 (9 Dec, bootstrap code), 34 (Ravi's branch, `ravi_api_config_pytest.txt`), 61 (Pritish's branch, `pytest_results_pritish_macos.txt`), 75 (after PRs #1–#4, `pytest_results.txt`).
+- Five scenarios, two negative scenarios and four limitation probes executed with real outputs (`evidence/transcripts/`); final re-run on 10 Dec 2026 after PRs #1–#6 (`scenarios_20261210T182246Z.md`), with the same actions, refusals and top citations as the first run.
 - Live API run evidence: `evidence/transcripts/live_api_session_20261209.txt`, Swagger UI and trace screenshots in `report/figures/`.
 - Architecture and data-flow diagrams, scope, use cases, technology choices, data provenance, AI-use disclosure (`docs/`).
 - Report Markdown and an earlier PDF (`report/Group_92_A1_PhaseI_Report.*`). Rebuild and inspect the PDF after the final edits; verify the remote `assignment-1` tag after integration.
