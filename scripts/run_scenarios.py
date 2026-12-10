@@ -199,6 +199,49 @@ def main() -> int:
         }
     )
 
+    # Known-limitation probes (LIM-xx): recorded as observed, NOT asserted as passing. Each one
+    # documents current behaviour that differs from the ideal and feeds the D4 limitations section.
+    limitation_probes: list[tuple[str, str, str, list[str]]] = [
+        (
+            "LIM-01",
+            "Prescriptive-rule false positive: yield question refused as chemical dosage",
+            "Ideal: answer or out-of-scope; observed: prescriptive refusal.",
+            ["How many kg of potato yield per hectare is typical?"],
+        ),
+        (
+            "LIM-02",
+            "Prescriptive-rule false negative: 'what spray' request is not refused",
+            "Ideal: REFUSE_PRESCRIPTIVE_REQUEST; observed: goes to retrieval.",
+            ["What spray should I use for tomato blight?"],
+        ),
+        (
+            "LIM-03",
+            "Clarification state lost after a non-crop reply",
+            "Ideal: re-ask for crop and keep the original question; observed: pending dropped.",
+            ["Why are leaves yellow?", "I don't know", "wheat"],
+        ),
+        (
+            "LIM-04",
+            "Multi-crop comparison silently answers one crop only",
+            "Ideal: cover both crops or say so; observed: single-crop answer.",
+            ["Compare wheat and rice irrigation"],
+        ),
+    ]
+    for lim_id, lim_title, lim_note, lim_messages in limitation_probes:
+        lim_session = client.post("/sessions").json()["session_id"]
+        lim_turns = [
+            {"user": msg, "response": _run_chat_turn(client, lim_session, msg)}
+            for msg in lim_messages
+        ]
+        scenarios.append(
+            {
+                "scenario_id": lim_id,
+                "title": f"{lim_title} ({lim_note})",
+                "session_id": lim_session,
+                "turns": lim_turns,
+            }
+        )
+
     payload = {
         "generated_at_utc": run_ts.isoformat(),
         "health": health,
