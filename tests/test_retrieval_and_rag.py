@@ -109,6 +109,23 @@ def test_sentence_selection_keeps_key_sentence_for_plural_query() -> None:
     assert "balanced soil moisture" not in summary
 
 
+def test_local_answer_ignores_crop_prefix_when_selecting_sentences() -> None:
+    """R-1 in the real pipeline: follow-ups arrive as "wheat: ...", and "wheat" must not let the
+    first sentence ("Wheat requires ...") outrank the crown-root sentence."""
+    from agri_navigator.config import Settings
+    from agri_navigator.grounded_answer import GroundedAnswerSynthesizer
+
+    chunks = [_chunk("DOC-WHEAT-01#sec-1", "Section 1: Irrigation", _WHEAT_IRRIGATION_BODY, 0.8)]
+    result = GroundedAnswerSynthesizer(Settings(llm_mode="local-only")).synthesize(
+        query="wheat: What are the critical irrigation stages for it?",
+        crop_label="wheat",
+        chunks=chunks,
+    )
+    assert "crown root initiation" in result.answer
+    assert "Secondary critical windows" in result.answer
+    assert "balanced soil moisture" not in result.answer
+
+
 def test_local_answer_citations_match_chunks_used_in_text() -> None:
     """R-2: every listed citation appears in the answer, and vice versa."""
     import re

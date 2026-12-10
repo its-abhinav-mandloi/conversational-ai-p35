@@ -102,12 +102,22 @@ def _content_stems(text: str) -> set[str]:
     }
 
 
-def _select_relevant_sentences(query: str, body: str, max_sentences: int = 2) -> str:
-    """Select the most query-relevant sentences deterministically from a retrieved chunk."""
+def _select_relevant_sentences(
+    query: str,
+    body: str,
+    max_sentences: int = 2,
+    ignore_terms: frozenset[str] = frozenset(),
+) -> str:
+    """Select the most query-relevant sentences deterministically from a retrieved chunk.
+
+    ``ignore_terms`` (already stemmed) are removed from the query before scoring. The crop name
+    is passed here: the orchestrator prefixes follow-ups with it ("wheat: ..."), and since every
+    chunk is about that crop, matching it only favours whichever sentence happens to name it.
+    """
     sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body) if s.strip()]
     if not sentences:
         return body
-    query_terms = _content_stems(query)
+    query_terms = _content_stems(query) - ignore_terms
     if not query_terms:
         return " ".join(sentences[:max_sentences])
 
@@ -184,10 +194,15 @@ def _compose_local_grounded_answer(
         else "on general crop care"
     )
     lines = [f"Based on the permitted educational documents {header_subject}:", ""]
+    crop_terms = (
+        frozenset(_content_stems(crop_label))
+        if crop_label and crop_label != "general"
+        else frozenset()
+    )
 
     for chunk in top_chunks:
         body = _strip_chunk_prefix(chunk)
-        summary = _select_relevant_sentences(query, body, max_sentences=2)
+        summary = _select_relevant_sentences(query, body, max_sentences=2, ignore_terms=crop_terms)
         lines.append(f"- **[{chunk.chunk_id}] {chunk.section}:** {summary}")
 
     lines.append("")
