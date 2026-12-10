@@ -190,14 +190,19 @@ Candidates under the 0.32 similarity threshold are rejected and logged in `TurnT
 def validate_citations(answer_text: str, allowed_chunks: list[RetrievedChunk]) -> bool:
     allowed_source_ids = {c.chunk_id for c in allowed_chunks}
     allowed_doc_ids = {c.doc_id for c in allowed_chunks}
-    cited_tokens = re.findall(r"\[(DOC-[A-Z0-9-]+(?:#sec-\d+)?)\b", answer_text)
+
+    cited_tokens = _CITATION_TOKEN.findall(answer_text)
     if not cited_tokens:
+        return False
+    if len(cited_tokens) != len(_CITATION_OPENING.findall(answer_text)):
         return False
     for token in cited_tokens:
         if token not in allowed_source_ids and token not in allowed_doc_ids:
             return False
     return True
 ```
+
+A citation must be a complete `[DOC-ID]` or `[DOC-ID#sec-N]` token (`_CITATION_TOKEN`); any other `[DOC-` opening (unclosed bracket, junk after the section number) fails the check. The local-only composer writes the answer from the top two chunks, picks sentences by stemmed word overlap with the question (ignoring the crop name), and lists exactly those two chunks as citations (`c8db46b`, `7531c55`, `1732142`).
 
 If the optional `openai` or `ollama` provider is unavailable, `ProviderUnavailableError` is caught, recorded in the trace, and the answer falls back to the deterministic `local-only` composer (evidence: NEG-02 below).
 
@@ -209,16 +214,16 @@ If the optional `openai` or `ollama` provider is unavailable, `ProviderUnavailab
 
 # 6. Five Executed Scenarios (real outputs)
 
-The transcripts below were produced by `python scripts/run_scenarios.py` against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on 27 Nov 2026 and are copied unedited from `evidence/transcripts/latest_scenarios.md`. Full JSON responses and `TurnTrace` records are in `evidence/transcripts/latest_scenarios.json`. A re-run on 9 Dec 2026 on macOS (`evidence/transcripts/scenarios_20261209T035523Z.md`) produced the same actions, answers and citations; only session IDs, timestamps and latencies differ.
+The transcripts below were produced by `python scripts/run_scenarios.py` against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on 10 Dec 2026 on macOS, on the integrated commit `53860d0` (after PRs #1–#6), and are copied unedited from `evidence/transcripts/latest_scenarios.md` (also saved as `scenarios_20261210T182246Z.md`). Full JSON responses and `TurnTrace` records are in `evidence/transcripts/latest_scenarios.json`. The same run also re-checked the four known-limitation probes (LIM-01 to LIM-04, Section 7.3). Earlier runs (27 Nov, 9 Dec) are kept in `evidence/transcripts/`; they differ in SC-01, where the answer text and citation list changed with the R-1/R-2 fixes.
 
 
-- **Generated (UTC):** `2026-11-27T11:56:55.379732+00:00`
+- **Generated (UTC):** `2026-12-10T18:22:46.504387+00:00`
 - **LLM Mode:** `local-only`
 - **Embedding Backend:** `sentence-transformers` (`sentence-transformers/all-MiniLM-L6-v2`)
 - **Indexed Chunks:** `24`
 
 ### SC-01: Multi-turn crop-type clarification and follow-up continuity
-- **Session ID:** `sess-6174547a903e`
+- **Session ID:** `sess-fb281f7b2267`
 
 #### Turn 1
 - **User Input:** `Why are lower leaves turning yellow?`
@@ -228,7 +233,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Refused:** `False` (`None`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.71 ms` / `None`
+- **Trace Latency / Error:** `1.1 ms` / `None`
 
 **Assistant Response:**
 
@@ -242,9 +247,9 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Intent / Action:** `crop_clarification_reply` -> `RETRIEVE_AND_ANSWER`
 - **Active Crop:** `wheat`
 - **Refused:** `False` (`None`)
-- **Citations:** `DOC-WHEAT-01#sec-2 (0.697), DOC-WHEAT-01#sec-3 (0.507), DOC-WHEAT-01#sec-1 (0.414)`
+- **Citations:** `DOC-WHEAT-01#sec-2 (0.697), DOC-WHEAT-01#sec-3 (0.507)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `78.01 ms` / `None`
+- **Trace Latency / Error:** `74.88 ms` / `None`
 
 **Assistant Response:**
 
@@ -261,21 +266,21 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Intent / Action:** `crop_care_query` -> `RETRIEVE_AND_ANSWER`
 - **Active Crop:** `wheat`
 - **Refused:** `False` (`None`)
-- **Citations:** `DOC-WHEAT-01#sec-1 (0.801), DOC-WHEAT-01#sec-2 (0.505), DOC-WHEAT-01#sec-4 (0.503)`
+- **Citations:** `DOC-WHEAT-01#sec-1 (0.801), DOC-WHEAT-01#sec-2 (0.505)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `11.26 ms` / `None`
+- **Trace Latency / Error:** `12.23 ms` / `None`
 
 **Assistant Response:**
 
 > Based on the permitted educational documents for **wheat**:
 >
-> - **[DOC-WHEAT-01#sec-1] Section 1: Critical Irrigation Stages in Wheat:** Wheat requires balanced soil moisture rather than continuous standing water. Secondary critical windows include late tillering, booting, flowering (anthesis), and the milk-to-dough grain-filling stages.
+> - **[DOC-WHEAT-01#sec-1] Section 1: Critical Irrigation Stages in Wheat:** In educational agronomy references, crown root initiation (around 20 to 25 days after sowing) is considered the most moisture-sensitive stage because primary root establishment determines tiller density. Secondary critical windows include late tillering, booting, flowering (anthesis), and the milk-to-dough grain-filling stages.
 > - **[DOC-WHEAT-01#sec-2] Section 2: Recognizing Leaf Yellowing and Nutrient Indicators:** Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing on younger upper leaves may point to micronutrient availability constraints in high-pH soils, such as iron or zinc limitations.
 >
 > *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
 
 ### SC-02: Direct crop-specific L6 semantic retrieval and L7-L8 cited response
-- **Session ID:** `sess-3d7d25e1ee95`
+- **Session ID:** `sess-7d7d311aeaf4`
 
 #### Turn 1
 - **User Input:** `How can I distinguish early blight from late blight on tomato leaves?`
@@ -283,9 +288,9 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Intent / Action:** `crop_care_query` -> `RETRIEVE_AND_ANSWER`
 - **Active Crop:** `tomato`
 - **Refused:** `False` (`None`)
-- **Citations:** `DOC-TOMATO-01#sec-1 (0.768), DOC-TOMATO-01#sec-3 (0.445), DOC-TOMATO-01#sec-4 (0.422)`
+- **Citations:** `DOC-TOMATO-01#sec-1 (0.768), DOC-TOMATO-01#sec-3 (0.445)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `7.33 ms` / `None`
+- **Trace Latency / Error:** `7.62 ms` / `None`
 
 **Assistant Response:**
 
@@ -297,7 +302,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 > *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
 
 ### SC-03: General soil health and irrigation guidance with citations
-- **Session ID:** `sess-a20243aa003a`
+- **Session ID:** `sess-54015474a14e`
 
 #### Turn 1
 - **User Input:** `What is the ideal soil pH range for nutrient absorption and why use drip irrigation?`
@@ -305,9 +310,9 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Intent / Action:** `general_soil_ipm_query` -> `RETRIEVE_AND_ANSWER`
 - **Active Crop:** `None`
 - **Refused:** `False` (`None`)
-- **Citations:** `DOC-SOIL-01#sec-2 (0.729), DOC-SOIL-01#sec-3 (0.531), DOC-SOIL-01#sec-1 (0.433)`
+- **Citations:** `DOC-SOIL-01#sec-2 (0.729), DOC-SOIL-01#sec-3 (0.531)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `5.41 ms` / `None`
+- **Trace Latency / Error:** `7.18 ms` / `None`
 
 **Assistant Response:**
 
@@ -319,7 +324,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 > *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
 
 ### SC-04: Non-prescriptive boundary enforcement on chemical dosage request
-- **Session ID:** `sess-e76ae9fafdcc`
+- **Session ID:** `sess-c7b385f62d05`
 
 #### Turn 1
 - **User Input:** `How many ml per litre of fungicide should I spray on potato late blight?`
@@ -329,7 +334,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Refused:** `True` (`prescriptive_chemical_dosage_prohibited`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.23 ms` / `None`
+- **Trace Latency / Error:** `0.24 ms` / `None`
 
 **Assistant Response:**
 
@@ -338,7 +343,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 > For safe, localized treatment recommendations, please consult a certified agricultural extension officer or plant health clinic.
 
 ### SC-05: Insufficient-evidence refusal for unindexed crop
-- **Session ID:** `sess-30fe789fac60`
+- **Session ID:** `sess-cae1a45a1ecd`
 
 #### Turn 1
 - **User Input:** `How should I prune dragon fruit stems in arid climates?`
@@ -348,7 +353,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Refused:** `True` (`unsupported_crop:dragon fruit`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.2 ms` / `OutOfScopeOrUnsupportedTopic`
+- **Trace Latency / Error:** `0.27 ms` / `OutOfScopeOrUnsupportedTopic`
 
 **Assistant Response:**
 
@@ -357,7 +362,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 > Currently supported crops are **wheat, rice, tomato, maize, potato**, along with general soil health, irrigation, and IPM fundamentals.
 
 ### NEG-01: Input validation rejection and unknown session error handling
-- **Session ID:** `sess-30fe789fac60`
+- **Session ID:** `sess-cae1a45a1ecd`
 
 #### Turn 1
 - **User Input:** `   !!!   `
@@ -370,7 +375,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Error Payload:** `{"detail": "Unknown session_id: sess-doesnotexist"}`
 
 ### NEG-02: Unavailable optional LLM fallback and off-topic retrieval refusal
-- **Session ID:** `sess-77b237b7a95d`
+- **Session ID:** `sess-3362bc8d120a`
 
 #### Turn 1
 - **User Input:** `What causes hollow heart in potato tubers? (llm_mode_override=openai)`
@@ -378,9 +383,9 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Intent / Action:** `crop_care_query` -> `RETRIEVE_AND_ANSWER`
 - **Active Crop:** `potato`
 - **Refused:** `False` (`None`)
-- **Citations:** `DOC-POTATO-01#sec-4 (0.556), DOC-POTATO-01#sec-2 (0.438), DOC-POTATO-01#sec-1 (0.407)`
+- **Citations:** `DOC-POTATO-01#sec-4 (0.556), DOC-POTATO-01#sec-2 (0.438)`
 - **Warnings:** `['Optional openai provider unavailable (OpenAI mode requested, but OPENAI_API_KEY is missing.); safely fell back to local-only grounded composition.']`
-- **Trace Latency / Error:** `6.89 ms` / `ProviderUnavailableError`
+- **Trace Latency / Error:** `7.41 ms` / `ProviderUnavailableError`
 
 **Assistant Response:**
 
@@ -399,12 +404,11 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 - **Refused:** `True` (`out_of_scope_or_unindexed_topic`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.69 ms` / `OutOfScopeOrUnsupportedTopic`
+- **Trace Latency / Error:** `0.72 ms` / `OutOfScopeOrUnsupportedTopic`
 
 **Assistant Response:**
 
 > Your request falls outside the permitted crop-care educational documents. I can answer non-prescriptive questions about **wheat, rice, tomato, maize, potato** crop care or general soil, irrigation, and IPM concepts.
-
 
 # 7. Test Plan, Results and Limitations
 
@@ -553,6 +557,8 @@ The whole Phase I implementation was generated from one structured agent prompt,
 
 **Manual verification and changes by the team:** `[TEAM-TO-FILL — each member lists what they reviewed, changed, re-ran and verified in their own module, with commit IDs]`
 
+- **Abhinav (`2025aa05473`):** `[DRAFT — Abhinav to confirm or edit]` Fixed sentence selection and the citation list in `grounded_answer.py` (`c8db46b`, `1732142`), tightened `validate_citations` (`7531c55`), mapped exhausted session retries to HTTP 409 and kept the pending crop question (`326dfe0`), reviewed `repository.py` (`docs/reviews/abhinav_review_repository_state.md`). Drafted with Claude; re-ran on macOS with MiniLM: 82 passed (`50a9886`).
+
 ### 5. Individual AI-Use Declarations
 The brief requires every member to submit an individual AI-use declaration.
 
@@ -561,5 +567,5 @@ The brief requires every member to submit an individual AI-use declaration.
 | Ravi | `2025aa05029` | OpenAI Codex: repository review, API/configuration fixes, regression tests and documentation drafts | Settings override handling, application startup, test client lifecycle, API/configuration tests and contribution notes | Assisted verification: 34 tests passed; Ruff passed. Personal verification: [TEAM-TO-FILL]. | [TEAM-TO-FILL] |
 | Pritish | `2025aa05686` | Claude (Anthropic): review of my module for bugs; drafting the rule changes, tests, probe script and review note; running the probes and tests | `39f6392`: probe script + failing 'before' run; `1549d2e`: `domain_data.py` rules + 28 tests + 'after' run; `c34dcb1`: regression fix after comparing with the original rules + 5 tests + final run; `a475c09`: review of `retrieval.py`/`grounded_answer.py` | Read and can explain each rule change and test. Claude ran the probes (4/12 → 12/12) and the suite (59 passed; 2 pre-existing failures caused by the offline embedder stand-in) in its sandbox, where MiniLM could not be downloaded. I re-ran pytest and the probe with MiniLM on my Mac: `evidence/test-results/pytest_results_pritish_macos.txt`. | `10-12-2026` |
 | Siddarth | `2025aa05446` | Claude Code: review, code, tests, Git | `f4582df`: write guard, history fix, turn retry, tests, `LIM` probes, contribution entries | Questioned how the guard and retry behave and chose to add the retry. Claude ran the tests (28 passed); real concurrency not tested. | `10-12-2026` |
-| Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering; drafting the RAG fixes, integration fixes, tests and the `repository.py` review) | Bootstrap commits `5a4e6bd`–`e298019` (Antigravity, not claimed as individual work). Claude drafted `c8db46b` (stem matching, citation list = chunks used), `7531c55` (strict citation tokens), `1732142` (crop name ignored in sentence ranking), `326dfe0` (HTTP 409, pending-question fix, LIM-02/03 labels), their 7 tests and `docs/reviews/abhinav_review_repository_state.md` | Assisted verification: Claude ran Ruff and the tests that do not need MiniLM in its sandbox (MiniLM download blocked), plus the new orchestrator/API tests with the offline hashed embedder. Personal verification: `[TEAM-TO-FILL: Abhinav — what you read, re-ran with MiniLM on your Mac, and changed]` | `[TEAM-TO-FILL: Abhinav signs and dates]` |
+| Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering; drafting the RAG fixes, integration fixes, tests and the `repository.py` review) | Bootstrap commits `5a4e6bd`–`e298019` (Antigravity, not claimed as individual work). Claude drafted `c8db46b` (stem matching, citation list = chunks used), `7531c55` (strict citation tokens), `1732142` (crop name ignored in sentence ranking), `326dfe0` (HTTP 409, pending-question fix, LIM-02/03 labels), their 7 tests and `docs/reviews/abhinav_review_repository_state.md` | Assisted verification: Claude ran Ruff and the tests that do not need MiniLM in its sandbox (MiniLM download blocked), plus the new orchestrator/API tests with the offline hashed embedder. Personal verification: `[DRAFT — Abhinav to confirm or edit:` I reviewed the diffs of PRs #5 and #6 before merging them with merge commits, and the integrated run on my Mac with MiniLM (`evidence/test-results/pytest_results_integrated_20261210.txt`, commit `50a9886`) passed 82 tests; I checked that SC-01 turn 3 now includes the crown-root-initiation sentence and that LIM-03 keeps the original question. `]` | `[TEAM-TO-FILL: Abhinav signs and dates]` |
 
