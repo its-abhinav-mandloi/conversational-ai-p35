@@ -32,8 +32,6 @@ The whole Phase I implementation was generated from one structured agent prompt,
 
 - **Abhinav (`2025aa05473`):** Fixed sentence selection and the citation list in `grounded_answer.py` (`c8db46b`, `1732142`), tightened `validate_citations` (`7531c55`), mapped exhausted session retries to HTTP 409 and kept the pending crop question (`326dfe0`), reviewed `repository.py` (`docs/reviews/abhinav_review_repository_state.md`). Drafted with Claude; re-ran on macOS with MiniLM: 82 passed (`50a9886`).
 
-- **Pritish (`2025aa05686`):** `[DRAFT — Pritish to confirm or edit, then remove this marker]` Rewrote the crop and prescriptive-request rules in `domain_data.py` (`1549d2e`, regression fix `c34dcb1`), added the guardrail probe script and before/after evidence (`39f6392`; probes 4/12 → 12/12), reviewed `retrieval.py`/`grounded_answer.py` (`a475c09`), and fixed Chroma client cleanup in `tests/conftest.py` (`f292f38`). Re-ran pytest and the guardrail probe with MiniLM on macOS (`evidence/test-results/pytest_results_pritish_macos.txt`; 75 passed after PRs #1–#4, `3385202`).
-
 - **Siddarth (`2025aa05446`):** `[DRAFT — Siddarth to confirm or edit, then remove this marker]` Added the stale-turn write guard and the 3-attempt turn retry in `repository.py`/`orchestrator.py`, the bounded-history fix, repository and state-continuity tests, and the `LIM` probes in `run_scenarios.py` (`f4582df`, PR #1). `[Siddarth: add what you personally re-ran, e.g. pytest on your machine, with the result]`
 
 ## 5. Individual AI-Use Declarations
