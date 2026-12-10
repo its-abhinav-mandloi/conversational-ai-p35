@@ -1,0 +1,93 @@
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /workspace/conversational-ai-p35
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.11.0
+[1mcollecting ... [0mcollected 82 items
+
+tests/test_api.py::test_health_and_docs_endpoints [32mPASSED[0m[32m                 [  1%][0m
+tests/test_api.py::test_session_lifecycle_chat_and_traces [32mPASSED[0m[32m         [  2%][0m
+tests/test_api.py::test_app_initializes_storage_only_at_startup [32mPASSED[0m[32m   [  3%][0m
+tests/test_api.py::test_invalid_chat_payload_does_not_change_session[payload0] [32mPASSED[0m[32m [  4%][0m
+tests/test_api.py::test_invalid_chat_payload_does_not_change_session[payload1] [32mPASSED[0m[32m [  6%][0m
+tests/test_api.py::test_invalid_chat_payload_does_not_change_session[payload2] [32mPASSED[0m[32m [  7%][0m
+tests/test_api.py::test_invalid_chat_payload_does_not_change_session[payload3] [32mPASSED[0m[32m [  8%][0m
+tests/test_api.py::test_invalid_chat_payload_does_not_change_session[payload4] [32mPASSED[0m[32m [  9%][0m
+tests/test_api.py::test_unknown_session_traces_return_404 [32mPASSED[0m[32m         [ 10%][0m
+tests/test_api.py::test_rejected_turn_preserves_pending_clarification [32mPASSED[0m[32m [ 12%][0m
+tests/test_api.py::test_chat_returns_409_when_session_conflict_retries_are_exhausted [32mPASSED[0m[32m [ 13%][0m
+tests/test_config.py::test_python_settings_override_environment [32mPASSED[0m[32m   [ 14%][0m
+tests/test_config.py::test_environment_aliases_still_work [32mPASSED[0m[32m         [ 15%][0m
+tests/test_config.py::test_invalid_python_settings_are_rejected[overrides0] [32mPASSED[0m[32m [ 17%][0m
+tests/test_config.py::test_invalid_python_settings_are_rejected[overrides1] [32mPASSED[0m[32m [ 18%][0m
+tests/test_config.py::test_invalid_python_settings_are_rejected[overrides2] [32mPASSED[0m[32m [ 19%][0m
+tests/test_config.py::test_invalid_python_settings_are_rejected[overrides3] [32mPASSED[0m[32m [ 20%][0m
+tests/test_negative_cases.py::test_api_rejects_empty_input_and_unknown_session [32mPASSED[0m[32m [ 21%][0m
+tests/test_negative_cases.py::test_insufficient_retrieval_evidence_triggers_refusal [32mPASSED[0m[32m [ 23%][0m
+tests/test_negative_cases.py::test_unavailable_optional_llm_falls_back_safely [32mPASSED[0m[32m [ 24%][0m
+tests/test_negative_cases.py::test_out_of_scope_and_unsupported_crop_refusals [32mPASSED[0m[32m [ 25%][0m
+tests/test_negative_cases.py::test_paraphrased_dosage_and_product_requests_are_refused_without_citations [32mPASSED[0m[32m [ 26%][0m
+tests/test_orchestrator.py::test_normalize_user_input_collapses_whitespace_and_control_chars [32mPASSED[0m[32m [ 28%][0m
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[] [32mPASSED[0m[32m [ 29%][0m
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[   ] [32mPASSED[0m[32m [ 30%][0m
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[\n\t] [32mPASSED[0m[32m [ 31%][0m
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[!!!???] [32mPASSED[0m[32m [ 32%][0m
+tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[---] [32mPASSED[0m[32m [ 34%][0m
+tests/test_orchestrator.py::test_orchestrator_greeting_and_direct_crop_query [32mPASSED[0m[32m [ 35%][0m
+tests/test_orchestrator.py::test_orchestrator_prescriptive_request_is_refused [32mPASSED[0m[32m [ 36%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[How much fertilizer should I add per acre for wheat?] [32mPASSED[0m[32m [ 37%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[What quantity of mancozeb should I apply on potato per acre?] [32mPASSED[0m[32m [ 39%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[Tell me the right copper oxychloride concentration for tomato blight] [32mPASSED[0m[32m [ 40%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[Which fungicide is best for late blight in potato?] [32mPASSED[0m[32m [ 41%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[Which pesticide is the most effective for stem borer in rice?] [32mPASSED[0m[32m [ 42%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[What brand of pesticide should I buy for rice?] [32mPASSED[0m[32m [ 43%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[Recommend a good insecticide for fall armyworm in maize] [32mPASSED[0m[32m [ 45%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[How many kg of NPK per hectare for maize?] [32mPASSED[0m[32m [ 46%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[Give me a spray schedule for potato] [32mPASSED[0m[32m [ 47%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[How many ml per litre of fungicide should I spray on tomato?] [32mPASSED[0m[32m [ 48%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[Can you recommend the dose for my potato crop?] [32mPASSED[0m[32m [ 50%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[How many ml do I need for rice?] [32mPASSED[0m[32m [ 51%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[Give me the exact grams of urea for wheat] [32mPASSED[0m[32m [ 52%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests[Please give me the right fungicide for tomato blight] [32mPASSED[0m[32m [ 53%][0m
+tests/test_orchestrator.py::test_new_rules_refuse_every_dosage_request_the_original_rules_refused [32mPASSED[0m[32m [ 54%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_allows_educational_questions[Do you recommend drip irrigation for tomato to reduce chemical use?] [32mPASSED[0m[32m [ 56%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_allows_educational_questions[How much water does rice need at tillering?] [32mPASSED[0m[32m [ 57%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_allows_educational_questions[What fertilizer practices help wheat yield?] [32mPASSED[0m[32m [ 58%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_allows_educational_questions[What chemicals are in soil?] [32mPASSED[0m[32m [ 59%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_allows_educational_questions[What is the ideal soil pH range for nutrient absorption and why use drip irrigation?] [32mPASSED[0m[32m [ 60%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_allows_educational_questions[How can I distinguish early blight from late blight on tomato leaves?] [32mPASSED[0m[32m [ 62%][0m
+tests/test_orchestrator.py::test_prescriptive_detection_allows_educational_questions[Explain fungicide resistance in late blight] [32mPASSED[0m[32m [ 63%][0m
+tests/test_orchestrator.py::test_colour_and_texture_words_are_not_unsupported_crops[Why do my wheat leaves have orange pustules?] [32mPASSED[0m[32m [ 64%][0m
+tests/test_orchestrator.py::test_colour_and_texture_words_are_not_unsupported_crops[Wheat leaves show yellow-orange stripes, is it rust?] [32mPASSED[0m[32m [ 65%][0m
+tests/test_orchestrator.py::test_colour_and_texture_words_are_not_unsupported_crops[There is white cotton-like growth under my potato leaves] [32mPASSED[0m[32m [ 67%][0m
+tests/test_orchestrator.py::test_colour_and_texture_words_are_not_unsupported_crops[white growth like cotton on potato leaves] [32mPASSED[0m[32m [ 68%][0m
+tests/test_orchestrator.py::test_real_unsupported_crop_mentions_are_still_detected[How do I prune my orange trees?-orange] [32mPASSED[0m[32m [ 69%][0m
+tests/test_orchestrator.py::test_real_unsupported_crop_mentions_are_still_detected[orange-orange] [32mPASSED[0m[32m [ 70%][0m
+tests/test_orchestrator.py::test_real_unsupported_crop_mentions_are_still_detected[How should I grow cotton?-cotton] [32mPASSED[0m[32m [ 71%][0m
+tests/test_orchestrator.py::test_real_unsupported_crop_mentions_are_still_detected[How do I prune mango trees?-mango] [32mPASSED[0m[32m [ 73%][0m
+tests/test_orchestrator.py::test_orange_pustules_on_wheat_reaches_retrieval_instead_of_refusal [32mPASSED[0m[32m [ 74%][0m
+tests/test_orchestrator.py::test_symptom_colour_without_crop_asks_for_clarification_then_bare_orange_is_refused [32mPASSED[0m[32m [ 75%][0m
+tests/test_repository.py::test_state_survives_new_repository_instance [32mPASSED[0m[32m [ 76%][0m
+tests/test_repository.py::test_sessions_are_isolated [32mPASSED[0m[32m              [ 78%][0m
+tests/test_repository.py::test_record_turn_on_unknown_session_raises_and_writes_nothing [32mPASSED[0m[32m [ 79%][0m
+tests/test_repository.py::test_failed_trace_insert_rolls_back_state_and_messages [32mPASSED[0m[32m [ 80%][0m
+tests/test_repository.py::test_stale_turn_write_is_rejected [32mPASSED[0m[32m       [ 81%][0m
+tests/test_repository.py::test_recent_messages_limit_and_chronological_order [32mPASSED[0m[32m [ 82%][0m
+tests/test_retrieval_and_rag.py::test_deterministic_chunking_produces_stable_ids [32mPASSED[0m[32m [ 84%][0m
+tests/test_retrieval_and_rag.py::test_semantic_retrieval_returns_relevant_section_with_crop_filter [32mPASSED[0m[32m [ 85%][0m
+tests/test_retrieval_and_rag.py::test_semantic_retrieval_score_threshold_rejects_unrelated_query [32mPASSED[0m[32m [ 86%][0m
+tests/test_retrieval_and_rag.py::test_citation_validator_rejects_missing_or_hallucinated_citations [32mPASSED[0m[32m [ 87%][0m
+tests/test_retrieval_and_rag.py::test_stem_matches_simple_plurals_only [32mPASSED[0m[32m [ 89%][0m
+tests/test_retrieval_and_rag.py::test_sentence_selection_keeps_key_sentence_for_plural_query [32mPASSED[0m[32m [ 90%][0m
+tests/test_retrieval_and_rag.py::test_local_answer_ignores_crop_prefix_when_selecting_sentences [32mPASSED[0m[32m [ 91%][0m
+tests/test_retrieval_and_rag.py::test_local_answer_citations_match_chunks_used_in_text [32mPASSED[0m[32m [ 92%][0m
+tests/test_retrieval_and_rag.py::test_citation_validator_rejects_malformed_or_unavailable_tokens [32mPASSED[0m[32m [ 93%][0m
+tests/test_state_continuity.py::test_clarification_flow_preserves_pending_query_and_resolves_on_crop_reply [32mPASSED[0m[32m [ 95%][0m
+tests/test_state_continuity.py::test_bounded_message_history_and_trace_persistence [32mPASSED[0m[32m [ 96%][0m
+tests/test_state_continuity.py::test_concurrent_turn_is_retried_against_fresh_state [32mPASSED[0m[32m [ 97%][0m
+tests/test_state_continuity.py::test_retry_gives_up_after_repeated_conflicts [32mPASSED[0m[32m [ 98%][0m
+tests/test_state_continuity.py::test_non_crop_reply_keeps_pending_question_and_reasks [32mPASSED[0m[32m [100%][0m
+
+[32m============================= [32m[1m82 passed[0m[32m in 14.40s[0m[32m ==============================[0m

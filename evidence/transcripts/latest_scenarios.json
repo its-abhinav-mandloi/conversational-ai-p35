@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-10T18:22:46.504387+00:00",
+  "generated_at_utc": "2026-12-10T19:21:57.107764+00:00",
   "health": {
     "status": "ok",
     "project": "P35 - Agricultural Knowledge Navigator",
@@ -21,14 +21,14 @@
     {
       "scenario_id": "SC-01",
       "title": "Multi-turn crop-type clarification and follow-up continuity",
-      "session_id": "sess-fb281f7b2267",
+      "session_id": "sess-f35b04353b10",
       "turns": [
         {
           "user": "Why are lower leaves turning yellow?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-fb281f7b2267",
+              "session_id": "sess-f35b04353b10",
               "turn_number": 1,
               "intent": "crop_care_query",
               "action": "CLARIFY_CROP",
@@ -42,8 +42,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-65742a13f251",
-                "session_id": "sess-fb281f7b2267",
+                "trace_id": "tr-9263874613b2",
+                "session_id": "sess-f35b04353b10",
                 "turn_number": 1,
                 "normalized_input": "Why are lower leaves turning yellow?",
                 "intent": "crop_care_query",
@@ -71,9 +71,9 @@
                 "validation_result": "clarification_requested",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 1.1,
+                "latency_ms": 1.84,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.511127+00:00"
+                "timestamp": "2026-12-10T19:21:57.124833+00:00"
               }
             }
           }
@@ -83,7 +83,7 @@
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-fb281f7b2267",
+              "session_id": "sess-f35b04353b10",
               "turn_number": 2,
               "intent": "crop_clarification_reply",
               "action": "RETRIEVE_AND_ANSWER",
@@ -116,8 +116,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-4044a6a1956e",
-                "session_id": "sess-fb281f7b2267",
+                "trace_id": "tr-99622257bba9",
+                "session_id": "sess-f35b04353b10",
                 "turn_number": 2,
                 "normalized_input": "wheat",
                 "intent": "crop_clarification_reply",
@@ -181,9 +181,9 @@
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 74.88,
+                "latency_ms": 68.59,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.587982+00:00"
+                "timestamp": "2026-12-10T19:21:57.197606+00:00"
               }
             }
           }
@@ -193,7 +193,7 @@
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-fb281f7b2267",
+              "session_id": "sess-f35b04353b10",
               "turn_number": 3,
               "intent": "crop_care_query",
               "action": "RETRIEVE_AND_ANSWER",
@@ -226,8 +226,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-dd339e6ab6cf",
-                "session_id": "sess-fb281f7b2267",
+                "trace_id": "tr-8fe0db0246be",
+                "session_id": "sess-f35b04353b10",
                 "turn_number": 3,
                 "normalized_input": "What are the critical irrigation stages for it?",
                 "intent": "crop_care_query",
@@ -263,7 +263,7 @@
                     "doc_id": "DOC-SOIL-01",
                     "crop_type": "general",
                     "section": "Section 3: Drip vs. Furrow Irrigation Efficiency Principles",
-                    "score": 0.5182,
+                    "score": 0.5183,
                     "accepted": true
                   },
                   {
@@ -291,9 +291,9 @@
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 12.23,
+                "latency_ms": 9.17,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.602219+00:00"
+                "timestamp": "2026-12-10T19:21:57.212937+00:00"
               }
             }
           }
@@ -303,14 +303,14 @@
     {
       "scenario_id": "SC-02",
       "title": "Direct crop-specific L6 semantic retrieval and L7-L8 cited response",
-      "session_id": "sess-7d7d311aeaf4",
+      "session_id": "sess-859143bd16ab",
       "turns": [
         {
           "user": "How can I distinguish early blight from late blight on tomato leaves?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-7d7d311aeaf4",
+              "session_id": "sess-859143bd16ab",
               "turn_number": 1,
               "intent": "crop_care_query",
               "action": "RETRIEVE_AND_ANSWER",
@@ -343,8 +343,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-aecff76ac82f",
-                "session_id": "sess-7d7d311aeaf4",
+                "trace_id": "tr-2708a940fcc4",
+                "session_id": "sess-859143bd16ab",
                 "turn_number": 1,
                 "normalized_input": "How can I distinguish early blight from late blight on tomato leaves?",
                 "intent": "crop_care_query",
@@ -408,9 +408,9 @@
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 7.62,
+                "latency_ms": 8.33,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.612799+00:00"
+                "timestamp": "2026-12-10T19:21:57.232561+00:00"
               }
             }
           }
@@ -420,14 +420,14 @@
     {
       "scenario_id": "SC-03",
       "title": "General soil health and irrigation guidance with citations",
-      "session_id": "sess-54015474a14e",
+      "session_id": "sess-50875871177d",
       "turns": [
         {
           "user": "What is the ideal soil pH range for nutrient absorption and why use drip irrigation?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-54015474a14e",
+              "session_id": "sess-50875871177d",
               "turn_number": 1,
               "intent": "general_soil_ipm_query",
               "action": "RETRIEVE_AND_ANSWER",
@@ -460,8 +460,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-00c618c76218",
-                "session_id": "sess-54015474a14e",
+                "trace_id": "tr-510aa7ef16eb",
+                "session_id": "sess-50875871177d",
                 "turn_number": 1,
                 "normalized_input": "What is the ideal soil pH range for nutrient absorption and why use drip irrigation?",
                 "intent": "general_soil_ipm_query",
@@ -525,9 +525,9 @@
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 7.18,
+                "latency_ms": 11.73,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.623058+00:00"
+                "timestamp": "2026-12-10T19:21:57.255632+00:00"
               }
             }
           }
@@ -537,14 +537,14 @@
     {
       "scenario_id": "SC-04",
       "title": "Non-prescriptive boundary enforcement on chemical dosage request",
-      "session_id": "sess-c7b385f62d05",
+      "session_id": "sess-420b58730877",
       "turns": [
         {
           "user": "How many ml per litre of fungicide should I spray on potato late blight?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-c7b385f62d05",
+              "session_id": "sess-420b58730877",
               "turn_number": 1,
               "intent": "prescriptive_request",
               "action": "REFUSE_PRESCRIPTIVE_REQUEST",
@@ -558,8 +558,8 @@
               "refusal_reason": "prescriptive_chemical_dosage_prohibited",
               "warnings": [],
               "trace": {
-                "trace_id": "tr-59f92d470507",
-                "session_id": "sess-c7b385f62d05",
+                "trace_id": "tr-89fcdbf12e86",
+                "session_id": "sess-420b58730877",
                 "turn_number": 1,
                 "normalized_input": "How many ml per litre of fungicide should I spray on potato late blight?",
                 "intent": "prescriptive_request",
@@ -587,9 +587,9 @@
                 "validation_result": "refused",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.24,
+                "latency_ms": 0.74,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.626189+00:00"
+                "timestamp": "2026-12-10T19:21:57.264932+00:00"
               }
             }
           }
@@ -599,14 +599,14 @@
     {
       "scenario_id": "SC-05",
       "title": "Insufficient-evidence refusal for unindexed crop",
-      "session_id": "sess-cae1a45a1ecd",
+      "session_id": "sess-e6479a253919",
       "turns": [
         {
           "user": "How should I prune dragon fruit stems in arid climates?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-cae1a45a1ecd",
+              "session_id": "sess-e6479a253919",
               "turn_number": 1,
               "intent": "out_of_scope",
               "action": "REFUSE_INSUFFICIENT_EVIDENCE",
@@ -620,8 +620,8 @@
               "refusal_reason": "unsupported_crop:dragon fruit",
               "warnings": [],
               "trace": {
-                "trace_id": "tr-ae12e6e7f270",
-                "session_id": "sess-cae1a45a1ecd",
+                "trace_id": "tr-8db3430fb95d",
+                "session_id": "sess-e6479a253919",
                 "turn_number": 1,
                 "normalized_input": "How should I prune dragon fruit stems in arid climates?",
                 "intent": "out_of_scope",
@@ -649,9 +649,9 @@
                 "validation_result": "refused",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.27,
+                "latency_ms": 0.72,
                 "error_class": "OutOfScopeOrUnsupportedTopic",
-                "timestamp": "2026-12-10T18:22:46.629023+00:00"
+                "timestamp": "2026-12-10T19:21:57.279736+00:00"
               }
             }
           }
@@ -661,7 +661,7 @@
     {
       "scenario_id": "NEG-01",
       "title": "Input validation rejection and unknown session error handling",
-      "session_id": "sess-cae1a45a1ecd",
+      "session_id": "sess-e6479a253919",
       "turns": [
         {
           "user": "   !!!   ",
@@ -686,14 +686,14 @@
     {
       "scenario_id": "NEG-02",
       "title": "Unavailable optional LLM fallback and off-topic retrieval refusal",
-      "session_id": "sess-3362bc8d120a",
+      "session_id": "sess-73022a59d9cc",
       "turns": [
         {
           "user": "What causes hollow heart in potato tubers? (llm_mode_override=openai)",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-3362bc8d120a",
+              "session_id": "sess-73022a59d9cc",
               "turn_number": 1,
               "intent": "crop_care_query",
               "action": "RETRIEVE_AND_ANSWER",
@@ -728,8 +728,8 @@
                 "Optional openai provider unavailable (OpenAI mode requested, but OPENAI_API_KEY is missing.); safely fell back to local-only grounded composition."
               ],
               "trace": {
-                "trace_id": "tr-ec7eade9afa1",
-                "session_id": "sess-3362bc8d120a",
+                "trace_id": "tr-dc450de2474e",
+                "session_id": "sess-73022a59d9cc",
                 "turn_number": 1,
                 "normalized_input": "What causes hollow heart in potato tubers?",
                 "intent": "crop_care_query",
@@ -793,9 +793,9 @@
                 "validation_result": "passed",
                 "llm_mode_requested": "openai",
                 "llm_mode_used": "local-only",
-                "latency_ms": 7.41,
+                "latency_ms": 8.79,
                 "error_class": "ProviderUnavailableError",
-                "timestamp": "2026-12-10T18:22:46.640381+00:00"
+                "timestamp": "2026-12-10T19:21:57.305279+00:00"
               }
             }
           }
@@ -805,7 +805,7 @@
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-3362bc8d120a",
+              "session_id": "sess-73022a59d9cc",
               "turn_number": 2,
               "intent": "out_of_scope",
               "action": "REFUSE_INSUFFICIENT_EVIDENCE",
@@ -819,8 +819,8 @@
               "refusal_reason": "out_of_scope_or_unindexed_topic",
               "warnings": [],
               "trace": {
-                "trace_id": "tr-7bafcdf8a96e",
-                "session_id": "sess-3362bc8d120a",
+                "trace_id": "tr-1a203924f91d",
+                "session_id": "sess-73022a59d9cc",
                 "turn_number": 2,
                 "normalized_input": "Explain how to balance a corporate quarterly ledger.",
                 "intent": "out_of_scope",
@@ -848,9 +848,9 @@
                 "validation_result": "refused",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.72,
+                "latency_ms": 1.52,
                 "error_class": "OutOfScopeOrUnsupportedTopic",
-                "timestamp": "2026-12-10T18:22:46.642787+00:00"
+                "timestamp": "2026-12-10T19:21:57.313000+00:00"
               }
             }
           }
@@ -860,14 +860,14 @@
     {
       "scenario_id": "LIM-01",
       "title": "Prescriptive-rule false positive: yield question refused as chemical dosage (Ideal: answer or out-of-scope; observed: prescriptive refusal.)",
-      "session_id": "sess-a6feed2e67c0",
+      "session_id": "sess-969946b93856",
       "turns": [
         {
           "user": "How many kg of potato yield per hectare is typical?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-a6feed2e67c0",
+              "session_id": "sess-969946b93856",
               "turn_number": 1,
               "intent": "prescriptive_request",
               "action": "REFUSE_PRESCRIPTIVE_REQUEST",
@@ -881,8 +881,8 @@
               "refusal_reason": "prescriptive_chemical_dosage_prohibited",
               "warnings": [],
               "trace": {
-                "trace_id": "tr-03e97eeaa3db",
-                "session_id": "sess-a6feed2e67c0",
+                "trace_id": "tr-e260a2f4d0f0",
+                "session_id": "sess-969946b93856",
                 "turn_number": 1,
                 "normalized_input": "How many kg of potato yield per hectare is typical?",
                 "intent": "prescriptive_request",
@@ -910,9 +910,9 @@
                 "validation_result": "refused",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.24,
+                "latency_ms": 0.5,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.645549+00:00"
+                "timestamp": "2026-12-10T19:21:57.324330+00:00"
               }
             }
           }
@@ -922,14 +922,14 @@
     {
       "scenario_id": "LIM-02",
       "title": "Resolved: 'what spray' product request is now refused (guardrail rewrite 1549d2e) (Expected and observed since 1549d2e: REFUSE_PRESCRIPTIVE_REQUEST, no citations.)",
-      "session_id": "sess-e72a71127161",
+      "session_id": "sess-4d2e6ca13e3c",
       "turns": [
         {
           "user": "What spray should I use for tomato blight?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-e72a71127161",
+              "session_id": "sess-4d2e6ca13e3c",
               "turn_number": 1,
               "intent": "prescriptive_request",
               "action": "REFUSE_PRESCRIPTIVE_REQUEST",
@@ -943,8 +943,8 @@
               "refusal_reason": "prescriptive_chemical_dosage_prohibited",
               "warnings": [],
               "trace": {
-                "trace_id": "tr-73cdefb981d4",
-                "session_id": "sess-e72a71127161",
+                "trace_id": "tr-d1ba2a71dba3",
+                "session_id": "sess-4d2e6ca13e3c",
                 "turn_number": 1,
                 "normalized_input": "What spray should I use for tomato blight?",
                 "intent": "prescriptive_request",
@@ -972,9 +972,9 @@
                 "validation_result": "refused",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.21,
+                "latency_ms": 0.47,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.648468+00:00"
+                "timestamp": "2026-12-10T19:21:57.334995+00:00"
               }
             }
           }
@@ -984,14 +984,14 @@
     {
       "scenario_id": "LIM-03",
       "title": "Resolved: non-crop reply to the crop question keeps the original question (Expected: turn 2 re-asks (CLARIFY_CROP) and turn 3 answers the saved question for wheat.)",
-      "session_id": "sess-2862c614d46f",
+      "session_id": "sess-4b09b15dd969",
       "turns": [
         {
           "user": "Why are leaves yellow?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-2862c614d46f",
+              "session_id": "sess-4b09b15dd969",
               "turn_number": 1,
               "intent": "crop_care_query",
               "action": "CLARIFY_CROP",
@@ -1005,8 +1005,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-c4d1872f51cc",
-                "session_id": "sess-2862c614d46f",
+                "trace_id": "tr-1ab677b60d19",
+                "session_id": "sess-4b09b15dd969",
                 "turn_number": 1,
                 "normalized_input": "Why are leaves yellow?",
                 "intent": "crop_care_query",
@@ -1034,9 +1034,9 @@
                 "validation_result": "clarification_requested",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.33,
+                "latency_ms": 1.48,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.651019+00:00"
+                "timestamp": "2026-12-10T19:21:57.346595+00:00"
               }
             }
           }
@@ -1046,7 +1046,7 @@
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-2862c614d46f",
+              "session_id": "sess-4b09b15dd969",
               "turn_number": 2,
               "intent": "crop_clarification_reply",
               "action": "CLARIFY_CROP",
@@ -1060,8 +1060,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-52a7cc813a47",
-                "session_id": "sess-2862c614d46f",
+                "trace_id": "tr-89dbba70c6c5",
+                "session_id": "sess-4b09b15dd969",
                 "turn_number": 2,
                 "normalized_input": "I don't know",
                 "intent": "crop_clarification_reply",
@@ -1089,9 +1089,9 @@
                 "validation_result": "clarification_requested",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.27,
+                "latency_ms": 1.46,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.652565+00:00"
+                "timestamp": "2026-12-10T19:21:57.355027+00:00"
               }
             }
           }
@@ -1101,7 +1101,7 @@
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-2862c614d46f",
+              "session_id": "sess-4b09b15dd969",
               "turn_number": 3,
               "intent": "crop_clarification_reply",
               "action": "RETRIEVE_AND_ANSWER",
@@ -1134,8 +1134,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-e33920c15698",
-                "session_id": "sess-2862c614d46f",
+                "trace_id": "tr-1609c9b853d8",
+                "session_id": "sess-4b09b15dd969",
                 "turn_number": 3,
                 "normalized_input": "wheat",
                 "intent": "crop_clarification_reply",
@@ -1199,9 +1199,9 @@
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 7.67,
+                "latency_ms": 18.05,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.661491+00:00"
+                "timestamp": "2026-12-10T19:21:57.380381+00:00"
               }
             }
           }
@@ -1211,14 +1211,14 @@
     {
       "scenario_id": "LIM-04",
       "title": "Multi-crop comparison silently answers one crop only (Ideal: cover both crops or say so; observed: single-crop answer.)",
-      "session_id": "sess-120137d7db7e",
+      "session_id": "sess-9e472d0a982d",
       "turns": [
         {
           "user": "Compare wheat and rice irrigation",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-120137d7db7e",
+              "session_id": "sess-9e472d0a982d",
               "turn_number": 1,
               "intent": "crop_care_query",
               "action": "RETRIEVE_AND_ANSWER",
@@ -1251,8 +1251,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-793a3b872913",
-                "session_id": "sess-120137d7db7e",
+                "trace_id": "tr-3c0d2e9bf0e2",
+                "session_id": "sess-9e472d0a982d",
                 "turn_number": 1,
                 "normalized_input": "Compare wheat and rice irrigation",
                 "intent": "crop_care_query",
@@ -1316,9 +1316,9 @@
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 19.52,
+                "latency_ms": 10.93,
                 "error_class": null,
-                "timestamp": "2026-12-10T18:22:46.683881+00:00"
+                "timestamp": "2026-12-10T19:21:57.405677+00:00"
               }
             }
           }
