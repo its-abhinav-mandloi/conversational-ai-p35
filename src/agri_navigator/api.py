@@ -11,7 +11,11 @@ from agri_navigator.config import Settings, get_settings
 from agri_navigator.domain_data import SUPPORTED_CROPS
 from agri_navigator.grounded_answer import GroundedAnswerSynthesizer
 from agri_navigator.orchestrator import AgriNavigatorOrchestrator, InvalidInputError
-from agri_navigator.repository import SessionNotFoundError, SQLiteRepository
+from agri_navigator.repository import (
+    SessionNotFoundError,
+    SQLiteRepository,
+    StaleSessionStateError,
+)
 from agri_navigator.retrieval import SemanticRetriever, create_embedder
 from agri_navigator.schemas import (
     ChatRequest,
@@ -165,6 +169,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=str(exc),
+            ) from exc
+        except StaleSessionStateError as exc:
+            # The orchestrator already retried; the session kept changing underneath it.
+            # Nothing was saved for this turn, so the client can safely resend the message.
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=(
+                    "The session was updated by another request while this message was being "
+                    "processed. Nothing was saved for this message; please send it again."
+                ),
             ) from exc
 
     return application

@@ -112,3 +112,37 @@ def test_rejected_turn_preserves_pending_clarification(api_client):
     assert rejected.status_code == 400
     assert api_client.get(f"/sessions/{session_id}").json() == before
     assert api_client.get(f"/sessions/{session_id}/traces").json() == traces
+
+
+def test_chat_returns_409_when_session_conflict_retries_are_exhausted(api_client) -> None:
+    """Exhausted StaleSessionStateError retries map to HTTP 409, not an unhandled 500."""
+    from agri_navigator.repository import StaleSessionStateError
+
+    session_id = api_client.post("/sessions").json()["session_id"]
+    repository = api_client.app.state.container.repository
+    attempts: list[int] = []
+
+    def always_stale(**kwargs) -> None:
+        attempts.append(kwargs["turn_number"])
+        raise StaleSessionStateError("conflict")
+
+    original_record_turn = repository.record_turn
+    repository.record_turn = always_stale
+    try:
+        resp = api_client.post(
+            "/chat",
+            json={"session_id": session_id, "message": "Tell me about wheat irrigation"},
+        )
+    finally:
+        repository.record_turn = original_record_turn
+
+    assert resp.status_code == 409
+    assert "send it again" in resp.json()["detail"]
+    assert len(attempts) == 3
+    # Nothing was saved, and the same message succeeds once the conflict is gone.
+    assert api_client.get(f"/sessions/{session_id}").json()["turn_count"] == 0
+    retry = api_client.post(
+        "/chat",
+        json={"session_id": session_id, "message": "Tell me about wheat irrigation"},
+    )
+    assert retry.status_code == 200
