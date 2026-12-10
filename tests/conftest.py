@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -67,7 +68,8 @@ def orchestrator(
 
 
 @pytest.fixture()
-def api_client(test_settings: Settings) -> TestClient:
+def api_client(test_settings: Settings) -> Iterator[TestClient]:
     """FastAPI TestClient backed by isolated temporary storage."""
     app = create_app(test_settings)
-    return TestClient(app)
+    with TestClient(app) as client:
+        yield client

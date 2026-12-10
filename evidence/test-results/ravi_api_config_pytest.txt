@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/ravi/Desktop/conversational-ai-p35
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 34 items
+
+tests/test_api.py ..........                                             [ 29%]
+tests/test_config.py ......                                              [ 47%]
+tests/test_negative_cases.py ....                                        [ 58%]
+tests/test_orchestrator.py ........                                      [ 82%]
+tests/test_retrieval_and_rag.py ....                                     [ 94%]
+tests/test_state_continuity.py ..                                        [100%]
+
+============================= 34 passed in 51.97s ==============================

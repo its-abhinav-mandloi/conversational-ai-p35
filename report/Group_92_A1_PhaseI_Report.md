@@ -493,16 +493,21 @@ Evidence: `evidence/guardrail_probes/guardrail_probe_before_20261210T165753Z.md`
 
 # 8. Contribution Matrix, Commit References and Video Timestamps
 
+The API/configuration changes fix ignored Python settings overrides and defer
+database/model initialization until application startup. Assisted verification
+on 10 December 2026 passed all 34 tests and Ruff checks. The execution log is
+`evidence/test-results/ravi_api_config_pytest.txt`.
+
 > Only the team can fill the commit IDs, challenges and timestamps. Do not submit with `[TEAM-TO-FILL]` markers.
 
 | Member | BITS ID | Assigned Component & Files/Functions | Assigned Tests | Cross-Module Review Target | Real Student Commit ID(s) | Technical Challenge Resolved | Video Timestamp |
 |---|---|---|---|---|---|---|---|
-| **Ravi** | `2025aa05029` | **API Layer & Configuration** (`src/agri_navigator/api.py`, `config.py`, `schemas.py`: `create_app`, `/health`, `/sessions`, `/chat`, Pydantic contracts) | `tests/test_api.py` (`test_health_and_docs_endpoints`, `test_session_lifecycle_chat_and_traces`) | Review `orchestrator.py` & `repository.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
+| **Ravi** | `2025aa05029` | **API Layer & Configuration** (`src/agri_navigator/api.py`, `config.py`, `schemas.py`: `create_app`, `/health`, `/sessions`, `/chat`, Pydantic contracts) | `tests/test_api.py`, `tests/test_config.py` (startup, settings overrides, invalid requests and state preservation) | Review `orchestrator.py` & `repository.py` | `a85d672` | Fixed ignored Python settings overrides and moved storage/model initialization to application startup. | `[mm:ss–mm:ss]` |
 | **Pritish** | `2025aa05686` | **Orchestrator & Safety Guardrails** (`src/agri_navigator/orchestrator.py`, `domain_data.py`: `extract_unsupported_crop`, `is_prescriptive_request`; `scripts/probe_guardrails.py`) | `tests/test_orchestrator.py`, `tests/test_negative_cases.py` (33 guardrail cases) | Reviewed `retrieval.py` & `grounded_answer.py`: [`docs/reviews/pritish_review_retrieval_grounded_answer.md`](../docs/reviews/pritish_review_retrieval_grounded_answer.md) | `39f6392`, `1549d2e`, `c34dcb1`, `a475c09` | Keyword rules read symptom colours/textures as crops ("orange pustules" on wheat refused as crop *orange*) and missed paraphrased dosage requests ("how much fertilizer per acre", "which fungicide is best"); rewrote the rules (crop words need crop context; prescriptive = quantity cue + farm input, or product choice). Probes 4/12 → 12/12, 33 new tests; a follow-up check against the original rules caught and fixed a regression (`c34dcb1`). | `[mm:ss–mm:ss]` |
 | **Siddarth** | `2025aa05446` | **SQLite State & Scripts** (`repository.py`, `run_scenarios.py`) | `tests/test_repository.py`, `tests/test_state_continuity.py` | Review `api.py` & `domain_data.py` | `f4582df` | Overlapping messages could overwrite each other; added a turn check with up to 3 retries (AI-assisted). | `[mm:ss–mm:ss]` |
 | **Abhinav** | `2025aa05473` | **L6 Semantic Retrieval & L7–L8 Grounded RAG** (`src/agri_navigator/retrieval.py`, `grounded_answer.py`, `scripts/initialise_data.py`, `data/raw/*.md`) | `tests/test_retrieval_and_rag.py` (`test_semantic_retrieval_returns_relevant_section_with_crop_filter`, `test_citation_validator_rejects_missing_or_hallucinated_citations`) | Review `orchestrator.py` & `tests/test_negative_cases.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
 
-**Repository commits at the time of writing (all under one Git identity):**
+**Initial shared implementation commits (Abhinav’s Git identity):**
 
 | Commit | Message |
 |---|---|
@@ -513,9 +518,14 @@ Evidence: `evidence/guardrail_probes/guardrail_probe_before_20261210T165753Z.md`
 | `e298019` | test,evidence: refresh Phase I verification artifacts |
 | `a56cc6c` | docs,report: add Phase I report PDF, rendered diagrams, AI-use disclosure and contribution note |
 
-These were generated with AI assistants and committed by Abhinav Mandloi (see Section 10); a later commit adds the live-run screenshots, re-run evidence, the PDF build script and the submission checklist. Each member's own review and adaptation commits are to be listed in the matrix above.
+These were generated with AI assistants and committed by Abhinav Mandloi (see Section 10); a later commit adds the live-run screenshots, re-run evidence, the PDF build script and the submission checklist. Ravi's API/configuration changes are recorded in commit `a85d672` (`feat: fixed settings overrides, api startup and added regression tests`), as listed in the contribution matrix.
 
 # 9. Reproduction Instructions, URLs and References
+
+The final LMS submission must be one ZIP containing this report as a PDF, source
+code, synthetic source data, setup files, screenshots, transcripts, test results,
+contribution declarations and the repository and Microsoft Stream links. The
+coordinator must check the extracted package and link access before uploading.
 
 - **GitHub:** `https://github.com/its-abhinav-mandloi/conversational-ai-p35` (tag `assignment-1`)
 - **Microsoft Stream:** **[TEAM-TO-FILL]** (see `STREAM_LINK.txt`)
@@ -568,7 +578,7 @@ The brief requires every member to submit an individual AI-use declaration.
 
 | Member | BITS ID | AI tools used personally and for what | Parts generated or adapted | What I changed, tested and verified | Signature / date |
 |---|---|---|---|---|---|
-| Ravi | `2025aa05029` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Ravi | `2025aa05029` | OpenAI Codex: repository review, API/configuration fixes, regression tests and documentation drafts | Settings override handling, application startup, test client lifecycle, API/configuration tests and contribution notes | Assisted verification: 34 tests passed; Ruff passed. Personal verification: [TEAM-TO-FILL]. | [TEAM-TO-FILL] |
 | Pritish | `2025aa05686` | Claude (Anthropic): review of my module for bugs; drafting the rule changes, tests, probe script and review note; running the probes and tests | `39f6392`: probe script + failing 'before' run; `1549d2e`: `domain_data.py` rules + 28 tests + 'after' run; `c34dcb1`: regression fix after comparing with the original rules + 5 tests + final run; `a475c09`: review of `retrieval.py`/`grounded_answer.py` | Read and can explain each rule change and test. Claude ran the probes (4/12 → 12/12) and the suite (59 passed; 2 pre-existing failures caused by the offline embedder stand-in) in its sandbox, where MiniLM could not be downloaded. I re-ran pytest and the probe with MiniLM on my Mac: `evidence/test-results/pytest_results_pritish_macos.txt`. | `10-12-2026` |
 | Siddarth | `2025aa05446` | Claude Code: review, code, tests, Git | `f4582df`: write guard, history fix, turn retry, tests, `LIM` probes, contribution entries | Questioned how the guard and retry behave and chose to add the retry. Claude ran the tests (28 passed); real concurrency not tested. | `10-12-2026` |
 | Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering) | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |

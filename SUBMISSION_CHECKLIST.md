@@ -1,8 +1,15 @@
 # Phase I Submission Checklist — Group_92 (P35)
 
-Everything below the line **"Done in the repository"** is already in place. The items under **"Needs the team"** cannot be done by tooling: they need a person's own account, voice, signature or judgement. Search the repo for `[TEAM-TO-FILL]` to find every slot (`grep -rn "TEAM-TO-FILL" --include=*.md .`).
+The code and supporting material are available, but the submission is not final.
+Individual reviews, commits, declarations and the group recording still need to
+be completed. The PDF requires a final rebuild after integration.
+
+**Submit one ZIP to the LMS.** It must contain the final PDF and all supporting
+material. Uploading only the PDF or uploading the files separately does not meet
+the supplied LMS instructions.
 
 ## Needs the team
+
 | # | Task | Who | Where it goes |
 |---|---|---|---|
 | 1 | Add Ravi, Pritish and Siddarth as collaborators (README §9) | Abhinav (repo owner) | GitHub → Settings → Collaborators |
@@ -15,15 +22,17 @@ Everything below the line **"Done in the repository"** is already in place. The 
 | 8 | Write and sign your individual AI-use declaration | Each member | `docs/ai_use_disclosure.md`, report §10.5 |
 | 9 | Fill "Manual verification and changes by the team" and tick the team verification checklist | Team | report §10.3–10.4 |
 | 10 | Sign the individual contribution declaration | Each member | `CONTRIBUTIONS.md` |
-| 11 | Rebuild the PDF after the edits, move the `assignment-1` tag to the final commit, and upload `Group_92_A1_PhaseI_Report.pdf` | Abhinav | see "Rebuilding the PDF" |
+| 11 | Rebuild the PDF after the edits, move the `assignment-1` tag to the final commit, and include `Group_92_A1_PhaseI_Report.pdf` in the final ZIP | Abhinav | see "Rebuilding the PDF" |
+| 12 | Package the final files into one ZIP, extract and check it, then upload that ZIP to the LMS and verify the receipt | Coordinator | See "Final ZIP" below |
 
-## Done in the repository
+## Available evidence
+
 - L1–L3 workflow, L6 semantic retrieval, L7–L8 grounded RAG with citation validation and refusals (`src/agri_navigator/`).
-- 20 pytest tests passing and `ruff check` clean (re-run 9 Dec 2026 on macOS: `evidence/test-results/pytest_results.txt`).
+- Original run: 20 passing tests on 9 Dec (`evidence/test-results/pytest_results.txt`). The assisted verification run on 10 Dec passed 34 tests; see `evidence/test-results/ravi_api_config_pytest.txt`. Ruff also passed.
 - Five scenarios plus two negative scenarios executed with real outputs (`evidence/transcripts/`), re-run on 9 Dec 2026 with identical actions, answers and citations.
 - Live API run evidence: `evidence/transcripts/live_api_session_20261209.txt`, Swagger UI and trace screenshots in `report/figures/`.
 - Architecture and data-flow diagrams, scope, use cases, technology choices, data provenance, AI-use disclosure (`docs/`).
-- Report Markdown and PDF (`report/Group_92_A1_PhaseI_Report.*`), tag `assignment-1`.
+- Report Markdown and an earlier PDF (`report/Group_92_A1_PhaseI_Report.*`). Rebuild and inspect the PDF after the final edits; verify the remote `assignment-1` tag after integration.
 
 ## Rebuilding the PDF
 The PDF is printed from the Markdown with headless Chrome:
@@ -35,3 +44,37 @@ Then move the tag to the final commit and push it:
 ```bash
 git tag -f assignment-1 && git push -f origin assignment-1
 ```
+
+## Final ZIP — coordinator's checks
+
+- [ ] Confirm the project calculation in the report:
+  `(5029 + 5686 + 5446 + 5473) mod 50 + 1 = 35`.
+- [ ] Check D1–D5: five distinct use cases, two annotated diagrams, runnable code,
+  five functional and two negative/edge executions with expected/actual results,
+  limitations, and evidence for all four members.
+- [ ] Confirm each member has a tested code component, an experimental or review
+  artifact, a cross-module review, an individual AI-use declaration and demo time.
+- [ ] Confirm the coordinator's name and all declarations are complete. Search
+  the final report and contribution records for `TEAM-TO-FILL`, `Pending`,
+  `mm:ss` and `REPLACE-WITH`; replace unresolved submission fields with real details.
+- [ ] Upload the combined 12–20 minute screen-and-voice recording to Microsoft
+  Stream. Check playback and faculty access. Put the same URL in `STREAM_LINK.txt`
+  and report section 9.
+- [ ] Rebuild the PDF from the final report source, inspect every page, and check
+  that its commit references and video timestamps match the repository and video.
+- [ ] Integrate the final changes and set `assignment-1` to the agreed submission
+  commit. Build the package from that same final source snapshot.
+- [ ] Create a folder such as `Group_92_A1_PhaseI` containing:
+  `report/` (final PDF and figures), `src/`, `tests/`, `scripts/`, `data/raw/`,
+  `evidence/`, `docs/`, `README.md`, `requirements.txt`, `pyproject.toml`,
+  `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt` and the representative
+  AI implementation prompt. Keep the GitHub URL and startup instructions in README.
+- [ ] Exclude `.venv/`, `.git/`, caches, generated local databases, real `.env`
+  files and credentials. Include the synthetic source data needed to rebuild storage.
+- [ ] Compress that folder into `Group_92_A1_PhaseI.zip`. Extract a fresh copy,
+  open the PDF and check that code, data, evidence and both links are present.
+- [ ] Upload the single ZIP to the correct LMS assignment before its displayed
+  deadline. Confirm that the upload is submitted, not merely saved as a draft.
+
+The PDF rebuild, tag update and LMS upload belong to the final coordination step.
+They remain pending.

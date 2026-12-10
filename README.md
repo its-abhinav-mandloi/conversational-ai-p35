@@ -72,6 +72,13 @@ PYTHONPATH=src uvicorn agri_navigator.api:app --host 127.0.0.1 --port 8000
 
 Interactive OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
 
+The database and retrieval index are initialized during application startup, so importing
+`agri_navigator.api` does not load a model or create storage. In Python tests and scripts,
+use `with TestClient(create_app(settings)) as client:` to run that startup step.
+`Settings` accepts both Python field names (for example, `sqlite_path=...`) and the
+documented environment variables (`AGRI_SQLITE_PATH`). Explicit constructor values
+take precedence over environment values.
+
 ---
 
 ## 5. API Usage Examples (Reproducing Multi-Turn Clarification)
@@ -128,9 +135,10 @@ ruff check src tests scripts
 ---
 
 ## 8. Team Ownership Completion Steps
-Before submitting `Group_92_A1_PhaseI_Report.pdf`, work through [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md). In short:
+Before packaging the final single ZIP for the LMS, work through [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md). In short:
 1. Each member (`Ravi`, `Pritish`, `Siddarth`, `Abhinav`) reviews, tests and makes real commits for their assigned files in [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md), under their own Git identity.
-2. Record the 12–20 minute group Microsoft Stream demo, update [`STREAM_LINK.txt`](STREAM_LINK.txt), and fill timestamps, commit hashes, the coordinator and the declarations in [`report/Group_92_A1_PhaseI_Report.md`](report/Group_92_A1_PhaseI_Report.md), then rebuild the PDF.
+2. Record the 12–20 minute group Microsoft Stream demo, update [`STREAM_LINK.txt`](STREAM_LINK.txt), and fill timestamps, commit hashes, the coordinator and the declarations in [`report/Group_92_A1_PhaseI_Report.md`](report/Group_92_A1_PhaseI_Report.md), then rebuild and inspect the PDF.
+3. Put the final PDF, source code, synthetic data, screenshots, test results, declarations, repository URL and Stream URL into one folder and upload it as a **single ZIP**. See the final packaging checklist in `SUBMISSION_CHECKLIST.md`.
 
 ---
 

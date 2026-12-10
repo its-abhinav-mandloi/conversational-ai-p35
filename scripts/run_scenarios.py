@@ -36,8 +36,11 @@ def main() -> int:
     """Run all five functional scenarios plus negative/edge cases and persist evidence files."""
     settings = get_settings()
     app = create_app(settings)
-    client = TestClient(app)
+    with TestClient(app) as client:
+        return _run_scenarios(client)
 
+
+def _run_scenarios(client: TestClient) -> int:
     run_ts = datetime.now(timezone.utc)
     stamp = run_ts.strftime("%Y%m%dT%H%M%SZ")
     transcripts_dir = ROOT / "evidence" / "transcripts"
