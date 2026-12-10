@@ -32,7 +32,7 @@ The whole Phase I implementation was generated from one structured agent prompt,
 
 - **Abhinav (`2025aa05473`):** Fixed sentence selection and the citation list in `grounded_answer.py` (`c8db46b`, `1732142`), tightened `validate_citations` (`7531c55`), mapped exhausted session retries to HTTP 409 and kept the pending crop question (`326dfe0`), reviewed `repository.py` (`docs/reviews/abhinav_review_repository_state.md`). Drafted with Claude; re-ran on macOS with MiniLM: 82 passed (`50a9886`).
 
-- **Siddarth (`2025aa05446`):** `[DRAFT — Siddarth to confirm or edit, then remove this marker]` Added the stale-turn write guard and the 3-attempt turn retry in `repository.py`/`orchestrator.py`, the bounded-history fix, repository and state-continuity tests, and the `LIM` probes in `run_scenarios.py` (`f4582df`, PR #1). `[Siddarth: add what you personally re-ran, e.g. pytest on your machine, with the result]`
+- **Siddarth (`2025aa05446`):** Added the stale-turn write guard and the 3-attempt turn retry in `repository.py`/`orchestrator.py`, the bounded-history fix, repository and state-continuity tests, and the `LIM` probes in `run_scenarios.py` (`f4582df`, PR #1). Drafted with Claude; the test run on my Windows machine (28 passed) and `ruff check` were run by Claude.
 
 ## 5. Individual AI-Use Declarations
 The brief requires every member to submit an individual AI-use declaration.
