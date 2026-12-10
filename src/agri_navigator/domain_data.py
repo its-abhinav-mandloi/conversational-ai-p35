@@ -52,6 +52,21 @@ UNSUPPORTED_CROP_EXAMPLES: tuple[str, ...] = (
     "tea",
 )
 
+# Crop names that growers also use as symptom colours ("orange pustules",
+# "yellow-orange stripes"). These count as a crop mention only in crop context,
+# otherwise a wheat rust question is refused as an "orange" question.
+DESCRIPTOR_CROP_CONTEXT: dict[str, re.Pattern[str]] = {
+    "orange": re.compile(
+        r"^\W*orange\W*$"  # bare reply to the crop clarification question
+        r"|\borange\s+(?:trees?|fruits?|orchards?|groves?|crops?|plants?|saplings?|seedlings?|peels?)\b",
+        re.I,
+    ),
+}
+
+# "cotton-like growth", "growth like cotton": the crop name describes a texture.
+_LIKE_AFTER = re.compile(r"^[- ]?like\b", re.I)
+_LIKE_BEFORE = re.compile(r"\blike\s+$", re.I)
+
 GENERAL_SOIL_IPM_KEYWORDS: tuple[str, ...] = (
     "soil ph",
     "mulch",
@@ -121,19 +136,53 @@ AGRI_TOPIC_KEYWORDS: tuple[str, ...] = (
     "transplant",
 )
 
+# Farm inputs whose quantity, rate or product choice the assistant must not prescribe.
+_INPUT_TERMS = (
+    r"fertili[sz]ers?|urea|dap|npk|potash|mop|ssp|"
+    r"pesticides?|fungicides?|herbicides?|insecticides?|weedicides?|nematicides?|"
+    r"agrochemicals?|chemicals?|sprays?|"
+    r"mancozeb|metalaxyl|carbendazim|copper oxychloride|copper sulph?ate|bordeaux mixture|"
+    r"chlorothalonil|propiconazole|tebuconazole|hexaconazole|azoxystrobin|"
+    r"chlorpyrifos|imidacloprid|cypermethrin|emamectin|glyphosate"
+)
+
+# Words that ask for an amount or rate rather than an explanation.
+_QUANTITY_CUES = (
+    r"how much|how many|what quantity|quantity of|amount of|how strong|"
+    r"doses?|dosage|rates?|concentration|strength|mixing ratio|ratio|"
+    r"per acre|per hectare|per ha|per litre|per liter|per plant|per tank|per pump|"
+    r"kg/ha|kg per|g/l|ml/l|ml per|grams? per|ppm"
+)
+
+_INPUT_RE = re.compile(rf"\b(?:{_INPUT_TERMS})\b", re.I)
+_QUANTITY_RE = re.compile(rf"\b(?:{_QUANTITY_CUES})(?!\w)", re.I)
+
+# Requests to choose a product, or wording that is prescriptive on its own.
 PRESCRIPTIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
+    # "Which fungicide is best ...", "What brand of pesticide should I buy ..."
+    # "is/are" counts only with a choice word, so "What chemicals are in soil?" passes.
     re.compile(
-        r"\b(how much|how many|exact|recommend|prescribe|give me)\b.*"
-        r"\b(dose|dosage|ml|gram|grams|kg|litre|liter|spray|fungicide|"
-        r"pesticide|herbicide|insecticide|chemical|urea|dap)\b",
+        rf"\b(?:which|what)\s+(?:\w+\s+){{0,2}}?(?:{_INPUT_TERMS})\s+"
+        r"(?:should|shall|to|do|can|could|would|will|works?|"
+        r"(?:is|are)\s+(?:the\s+)?(?:most\s+)?"
+        r"(?:best|better|good|effective|safe|recommended|suitable|right))\b",
         re.I,
     ),
+    # "What product should I use ...": product/brand only with an action verb after it.
     re.compile(
-        r"\b(which|what)\b.*\b(pesticide|fungicide|herbicide|insecticide|chemical brand)\b.*"
-        r"\b(spray|buy|apply|use)\b",
+        r"\b(?:which|what)\s+(?:\w+\s+)?(?:brands?|products?)\s+(?:should|to|do|can)\b",
         re.I,
     ),
-    re.compile(r"\b(dosage|mixing ratio|spray schedule|ppm|ml per litre|ml/l)\b", re.I),
+    # "Recommend a good fungicide", "suggest any pesticide". The input must be the
+    # object of the verb, so "recommend drip irrigation ... chemical use" is not matched.
+    re.compile(
+        r"\b(?:recommend|suggest|prescribe|name|give me|tell me|list)\s+(?:me\s+)?"
+        r"(?:a|an|the|any|some)?\s*(?:good\s+|suitable\s+|effective\s+|strong\s+)?"
+        rf"(?:{_INPUT_TERMS})\b",
+        re.I,
+    ),
+    re.compile(rf"\bbest\s+(?:{_INPUT_TERMS})\b", re.I),
+    re.compile(r"\b(?:dosage|mixing ratio|spray schedule|ppm|ml per litre|ml/l|kg/ha|g/l)\b", re.I),
 )
 
 GREETING_PATTERNS: tuple[re.Pattern[str], ...] = (
@@ -151,12 +200,21 @@ def extract_supported_crop(text: str) -> str | None:
     return None
 
 
+def _is_descriptor_use(lowered: str, match: re.Match[str]) -> bool:
+    """True when a crop word describes a colour or texture rather than naming the crop."""
+    if _LIKE_AFTER.match(lowered[match.end() :]) or _LIKE_BEFORE.search(lowered[: match.start()]):
+        return True
+    context = DESCRIPTOR_CROP_CONTEXT.get(match.group(0))
+    return context is not None and not context.search(lowered)
+
+
 def extract_unsupported_crop(text: str) -> str | None:
     """Return unsupported crop name if user explicitly asks about an unindexed crop."""
     lowered = text.lower()
     for crop in UNSUPPORTED_CROP_EXAMPLES:
-        if re.search(rf"\b{re.escape(crop)}\b", lowered):
-            return crop
+        for match in re.finditer(rf"\b{re.escape(crop)}\b", lowered):
+            if not _is_descriptor_use(lowered, match):
+                return crop
     return None
 
 
@@ -167,7 +225,14 @@ def is_general_soil_ipm_query(text: str) -> bool:
 
 
 def is_prescriptive_request(text: str) -> bool:
-    """Detect requests asking for chemical dosages, brand recommendations, or prescriptions."""
+    """Detect requests asking for chemical dosages, brand recommendations, or prescriptions.
+
+    A request is prescriptive when it asks for an amount or rate of a farm input
+    (both a quantity cue and an input term are present), asks which product to use,
+    or uses wording such as "dosage" or "spray schedule".
+    """
+    if _QUANTITY_RE.search(text) and _INPUT_RE.search(text):
+        return True
     return any(pattern.search(text) for pattern in PRESCRIPTIVE_PATTERNS)
 
 
