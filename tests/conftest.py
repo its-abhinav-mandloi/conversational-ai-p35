@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from chromadb.api.shared_system_client import SharedSystemClient
 from fastapi.testclient import TestClient
 
 from agri_navigator.api import create_app
@@ -73,3 +74,18 @@ def api_client(test_settings: Settings) -> Iterator[TestClient]:
     app = create_app(test_settings)
     with TestClient(app) as client:
         yield client
+
+
+@pytest.fixture(autouse=True)
+def _release_chroma_clients():
+    """Close the Chroma clients each test opens.
+
+    Every fixture that builds a SemanticRetriever or the FastAPI app opens a Chroma
+    PersistentClient, and Chroma caches each one for the life of the process. Without
+    this cleanup the open files pile up across the suite and, on macOS (default limit
+    of 256 open files), the last tests fail with "unable to open database file".
+    """
+    yield
+    for system in list(SharedSystemClient._identifier_to_system.values()):
+        system.stop()
+    SharedSystemClient.clear_system_cache()
