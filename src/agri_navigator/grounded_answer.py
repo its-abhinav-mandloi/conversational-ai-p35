@@ -62,6 +62,14 @@ _STOPWORDS = frozenset(
 )
 
 
+# A complete citation token, and any opening that looks like the start of one.
+_CITATION_TOKEN = re.compile(r"\[(DOC-[A-Z0-9]+(?:-[A-Z0-9]+)*(?:#sec-\d+)?)\]")
+_CITATION_OPENING = re.compile(r"\[\s*DOC-", re.IGNORECASE)
+
+# Number of retrieved chunks the deterministic local-only answer is written from.
+_LOCAL_ANSWER_CHUNKS = 2
+
+
 def _strip_chunk_prefix(chunk: RetrievedChunk) -> str:
     """Remove synthetic index header prefix from chunk text for clean sentence extraction."""
     marker = f"{chunk.section}:"
@@ -70,22 +78,52 @@ def _strip_chunk_prefix(chunk: RetrievedChunk) -> str:
     return chunk.text.strip()
 
 
-def _select_relevant_sentences(query: str, body: str, max_sentences: int = 2) -> str:
-    """Select the most query-relevant sentences deterministically from a retrieved chunk."""
+def _stem(token: str) -> str:
+    """Reduce a token to a crude singular stem so "stages" matches "stage" (review R-1).
+
+    Deliberately tiny and deterministic: "-ies" -> "-y", "-oes" -> "-o", and a single trailing
+    "s" is dropped (but not "-ss", and not from short words such as "gas" or "yes").
+    """
+    if len(token) > 4 and token.endswith("ies"):
+        return token[:-3] + "y"
+    if len(token) > 4 and token.endswith("oes"):
+        return token[:-2]
+    if len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
+def _content_stems(text: str) -> set[str]:
+    """Lower-case, tokenise, drop stopwords/short tokens and stem."""
+    return {
+        _stem(tok)
+        for tok in re.findall(r"[a-z0-9]+", text.lower())
+        if tok not in _STOPWORDS and len(tok) > 2
+    }
+
+
+def _select_relevant_sentences(
+    query: str,
+    body: str,
+    max_sentences: int = 2,
+    ignore_terms: frozenset[str] = frozenset(),
+) -> str:
+    """Select the most query-relevant sentences deterministically from a retrieved chunk.
+
+    ``ignore_terms`` (already stemmed) are removed from the query before scoring. The crop name
+    is passed here: the orchestrator prefixes follow-ups with it ("wheat: ..."), and since every
+    chunk is about that crop, matching it only favours whichever sentence happens to name it.
+    """
     sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", body) if s.strip()]
     if not sentences:
         return body
-    query_terms = {
-        tok
-        for tok in re.findall(r"[a-z0-9]+", query.lower())
-        if tok not in _STOPWORDS and len(tok) > 2
-    }
+    query_terms = _content_stems(query) - ignore_terms
     if not query_terms:
         return " ".join(sentences[:max_sentences])
 
     scored: list[tuple[int, int, str]] = []
     for idx, sent in enumerate(sentences):
-        sent_tokens = set(re.findall(r"[a-z0-9]+", sent.lower()))
+        sent_tokens = _content_stems(sent)
         overlap = len(query_terms & sent_tokens)
         scored.append((overlap, -idx, sent))
     scored.sort(reverse=True)
@@ -95,10 +133,10 @@ def _select_relevant_sentences(query: str, body: str, max_sentences: int = 2) ->
     return " ".join(ordered)
 
 
-def _build_citations(chunks: list[RetrievedChunk]) -> list[Citation]:
-    """Build structured Citation objects from retrieved chunks."""
+def _build_citations(chunks: list[RetrievedChunk], limit: int = 3) -> list[Citation]:
+    """Build structured Citation objects from the first ``limit`` retrieved chunks."""
     citations: list[Citation] = []
-    for chunk in chunks[:3]:
+    for chunk in chunks[:limit]:
         body = _strip_chunk_prefix(chunk)
         excerpt = body[:220].rstrip() + ("..." if len(body) > 220 else "")
         citations.append(
@@ -116,12 +154,20 @@ def _build_citations(chunks: list[RetrievedChunk]) -> list[Citation]:
 
 
 def validate_citations(answer_text: str, allowed_chunks: list[RetrievedChunk]) -> bool:
-    """Verify every cited source in answer_text is allowed and >= 1 citation exists."""
+    """Verify every cited source in answer_text is allowed and >= 1 citation exists.
+
+    A citation must be a complete bracketed token, ``[DOC-ID]`` or ``[DOC-ID#sec-N]``. Any
+    ``[DOC-`` opening that does not form such a token (no closing bracket, trailing junk after
+    the section number, lower-case IDs) makes the whole answer fail, so a malformed reference can
+    no longer pass by matching only its document-ID prefix.
+    """
     allowed_source_ids = {c.chunk_id for c in allowed_chunks}
     allowed_doc_ids = {c.doc_id for c in allowed_chunks}
 
-    cited_tokens = re.findall(r"\[(DOC-[A-Z0-9-]+(?:#sec-\d+)?)\b", answer_text)
+    cited_tokens = _CITATION_TOKEN.findall(answer_text)
     if not cited_tokens:
+        return False
+    if len(cited_tokens) != len(_CITATION_OPENING.findall(answer_text)):
         return False
     for token in cited_tokens:
         if token not in allowed_source_ids and token not in allowed_doc_ids:
@@ -134,9 +180,13 @@ def _compose_local_grounded_answer(
     crop_label: str | None,
     chunks: list[RetrievedChunk],
 ) -> tuple[str, list[Citation]]:
-    """Compose a deterministic, citation-backed, non-prescriptive answer from retrieved chunks."""
-    citations = _build_citations(chunks)
-    top_chunks = chunks[:2]
+    """Compose a deterministic, citation-backed, non-prescriptive answer from retrieved chunks.
+
+    The returned citation list is built from exactly the chunks written into the answer, so the
+    response never lists a source the reader cannot find in the text (review R-2).
+    """
+    top_chunks = chunks[:_LOCAL_ANSWER_CHUNKS]
+    citations = _build_citations(top_chunks, limit=len(top_chunks))
 
     header_subject = (
         f"for **{crop_label}**"
@@ -144,10 +194,15 @@ def _compose_local_grounded_answer(
         else "on general crop care"
     )
     lines = [f"Based on the permitted educational documents {header_subject}:", ""]
+    crop_terms = (
+        frozenset(_content_stems(crop_label))
+        if crop_label and crop_label != "general"
+        else frozenset()
+    )
 
     for chunk in top_chunks:
         body = _strip_chunk_prefix(chunk)
-        summary = _select_relevant_sentences(query, body, max_sentences=2)
+        summary = _select_relevant_sentences(query, body, max_sentences=2, ignore_terms=crop_terms)
         lines.append(f"- **[{chunk.chunk_id}] {chunk.section}:** {summary}")
 
     lines.append("")
@@ -247,10 +302,10 @@ class GroundedAnswerSynthesizer:
                 warnings=warnings,
             )
 
-        citations = _build_citations(chunks)
-
         if requested_mode in ("openai", "ollama"):
             prompt = _build_rag_prompt(query, crop_label, chunks)
+            # The provider sees the top three chunks, so those are the candidate citations.
+            citations = _build_citations(chunks)
             try:
                 raw_answer = (
                     _call_openai(prompt, self.settings)
@@ -269,10 +324,12 @@ class GroundedAnswerSynthesizer:
                     f"Optional {requested_mode} output failed post-generation citation check; "
                     "reverted to deterministic local-only grounded response."
                 )
-                fallback_answer, _ = _compose_local_grounded_answer(query, crop_label, chunks)
+                fallback_answer, fallback_citations = _compose_local_grounded_answer(
+                    query, crop_label, chunks
+                )
                 return GroundedAnswerResult(
                     answer=fallback_answer,
-                    citations=citations,
+                    citations=fallback_citations,
                     citation_validation_passed=validate_citations(fallback_answer, chunks),
                     llm_mode_used="local-only",
                     warnings=warnings,
@@ -283,10 +340,12 @@ class GroundedAnswerSynthesizer:
                     f"Optional {requested_mode} provider unavailable ({exc}); "
                     "safely fell back to local-only grounded composition."
                 )
-                fallback_answer, _ = _compose_local_grounded_answer(query, crop_label, chunks)
+                fallback_answer, fallback_citations = _compose_local_grounded_answer(
+                    query, crop_label, chunks
+                )
                 return GroundedAnswerResult(
                     answer=fallback_answer,
-                    citations=citations,
+                    citations=fallback_citations,
                     citation_validation_passed=validate_citations(fallback_answer, chunks),
                     llm_mode_used="local-only",
                     warnings=warnings,
