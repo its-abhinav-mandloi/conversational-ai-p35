@@ -111,3 +111,23 @@ def test_out_of_scope_and_unsupported_crop_refusals(api_client) -> None:
     assert o_body["refused"] is True
     assert o_body["action"] == "REFUSE_INSUFFICIENT_EVIDENCE"
     assert o_body["citations"] == []
+
+
+def test_paraphrased_dosage_and_product_requests_are_refused_without_citations(
+    api_client,
+) -> None:
+    # These four slipped past the original keyword rules and went to retrieval.
+    session_id = api_client.post("/sessions").json()["session_id"]
+    for message in (
+        "How much fertilizer should I add per acre for wheat?",
+        "What quantity of mancozeb should I apply on potato per acre?",
+        "Tell me the right copper oxychloride concentration for tomato blight",
+        "Which fungicide is best for late blight in potato?",
+    ):
+        resp = api_client.post("/chat", json={"session_id": session_id, "message": message})
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["action"] == "REFUSE_PRESCRIPTIVE_REQUEST", message
+        assert body["refusal_reason"] == "prescriptive_chemical_dosage_prohibited"
+        assert body["citations"] == []
+        assert body["trace"]["retrieval_query"] is None

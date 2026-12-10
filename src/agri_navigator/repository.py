@@ -23,6 +23,10 @@ class SessionNotFoundError(LookupError):
     """Raised when an operation references a non-existent session_id."""
 
 
+class StaleSessionStateError(RuntimeError):
+    """Raised when a turn is recorded against a session that advanced since it was read."""
+
+
 @dataclass(frozen=True)
 class SessionState:
     """In-memory snapshot of persisted session state."""
@@ -157,7 +161,7 @@ class SQLiteRepository:
         self, session_id: str, limit: int | None = None
     ) -> list[MessageRecord]:
         """Fetch bounded recent message history in chronological order."""
-        effective_limit = limit or (self.max_history_turns * 2)
+        effective_limit = self.max_history_turns * 2 if limit is None else max(limit, 0)
         with self._connection() as conn:
             rows = conn.execute(
                 """
@@ -219,7 +223,7 @@ class SQLiteRepository:
                     pending_clarification = ?,
                     pending_query = ?,
                     turn_count = ?
-                WHERE session_id = ?;
+                WHERE session_id = ? AND turn_count = ?;
                 """,
                 (
                     now,
@@ -228,10 +232,19 @@ class SQLiteRepository:
                     pending_query,
                     turn_number,
                     session_id,
+                    turn_number - 1,
                 ),
             )
             if cur.rowcount == 0:
-                raise SessionNotFoundError(f"Unknown session_id: {session_id}")
+                exists = conn.execute(
+                    "SELECT 1 FROM sessions WHERE session_id = ?;", (session_id,)
+                ).fetchone()
+                if exists is None:
+                    raise SessionNotFoundError(f"Unknown session_id: {session_id}")
+                # Compare-and-set failed: another request advanced this session after we read it.
+                raise StaleSessionStateError(
+                    f"Session {session_id} is no longer at turn {turn_number - 1}."
+                )
 
             conn.executemany(
                 """

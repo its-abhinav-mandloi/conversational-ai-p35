@@ -19,7 +19,7 @@ from agri_navigator.domain_data import (
     is_prescriptive_request,
 )
 from agri_navigator.grounded_answer import GroundedAnswerSynthesizer
-from agri_navigator.repository import SQLiteRepository
+from agri_navigator.repository import SQLiteRepository, StaleSessionStateError
 from agri_navigator.retrieval import SemanticRetriever
 from agri_navigator.schemas import (
     AllowedAction,
@@ -30,6 +30,8 @@ from agri_navigator.schemas import (
 )
 
 logger = logging.getLogger("agri_navigator.trace")
+
+MAX_TURN_ATTEMPTS = 3
 
 
 class InvalidInputError(ValueError):
@@ -66,6 +68,26 @@ class AgriNavigatorOrchestrator:
         self.synthesizer = synthesizer
 
     def handle_turn(
+        self,
+        *,
+        session_id: str,
+        raw_message: str,
+        llm_mode_override: str | None = None,
+    ) -> ChatResponse:
+        """Execute one turn, re-running it if the session advanced before it could be saved."""
+        for attempt in range(1, MAX_TURN_ATTEMPTS + 1):
+            try:
+                return self._run_turn(
+                    session_id=session_id,
+                    raw_message=raw_message,
+                    llm_mode_override=llm_mode_override,
+                )
+            except StaleSessionStateError:
+                if attempt == MAX_TURN_ATTEMPTS:
+                    raise
+                logger.warning("Session %s changed mid-turn; retrying.", session_id)
+
+    def _run_turn(
         self,
         *,
         session_id: str,
