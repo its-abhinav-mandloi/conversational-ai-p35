@@ -16,9 +16,9 @@ subtitle: "P35: Agricultural Knowledge Navigator"
 
 | Student name | BITS ID (registration no.) | Last 4 digits |
 |---|---|---|
-| Ravi | 2025aa05029 | 5029 |
+| Ravi Kumar V | 2025aa05029 | 5029 |
 | Pritish Joshi | 2025aa05686 | 5686 |
-| Siddarth | 2025aa05446 | 5446 |
+| Siddarth Sajeev | 2025aa05446 | 5446 |
 | Abhinav Mandloi | 2025aa05473 | 5473 |
 
 **Project number computation.** A + B + C + D = 5029 + 5686 + 5446 + 5473 = 21634; 21634 mod 50 = 34; P = 34 + 1 = 35, so the allotted project is **P35 — Agricultural Knowledge Navigator** ("Retrieve from permitted crop-care educational documents, ask clarification about crop type and give cited, non-prescriptive information", L6, L7–L8).
@@ -477,14 +477,14 @@ Evidence: `evidence/guardrail_probes/guardrail_probe_before_20261210T165753Z.md`
 
 # 8. Contribution Matrix, Commit References and Video Timestamps
 
-> Only the team can fill the commit IDs, challenges and timestamps. Do not submit with `[TEAM-TO-FILL]` markers.
+> **TODO before submission:** add each member's video timestamp (mm:ss–mm:ss) once the Microsoft Stream recording is uploaded. Commit IDs and challenges are final.
 
 | Member | BITS ID | Assigned Component & Files/Functions | Assigned Tests | Cross-Module Review Target | Real Student Commit ID(s) | Technical Challenge Resolved | Video Timestamp |
 |---|---|---|---|---|---|---|---|
-| **Ravi** | `2025aa05029` | **API Layer & Configuration** (`src/agri_navigator/api.py`, `config.py`, `schemas.py`: `create_app`, `/health`, `/sessions`, `/chat`, Pydantic contracts) | `tests/test_api.py`, `tests/test_config.py` (startup, settings overrides, invalid requests and state preservation) | Review `orchestrator.py` & `repository.py` | `a85d672` | Fixed ignored Python settings overrides and moved storage/model initialization to application startup. | `[mm:ss–mm:ss]` |
-| **Pritish** | `2025aa05686` | **Orchestrator & Safety Guardrails** (`src/agri_navigator/orchestrator.py`, `domain_data.py`: `extract_unsupported_crop`, `is_prescriptive_request`; `scripts/probe_guardrails.py`) | `tests/test_orchestrator.py`, `tests/test_negative_cases.py` (33 guardrail cases) | Reviewed `retrieval.py` & `grounded_answer.py`: [`docs/reviews/pritish_review_retrieval_grounded_answer.md`](../docs/reviews/pritish_review_retrieval_grounded_answer.md) | `39f6392`, `1549d2e`, `c34dcb1`, `a475c09`, `f292f38`, `3385202` | Keyword rules read symptom colours/textures as crops ("orange pustules" on wheat refused as crop *orange*) and missed paraphrased dosage requests ("how much fertilizer per acre", "which fungicide is best"); rewrote the rules (crop words need crop context; prescriptive = quantity cue + farm input, or product choice). Probes 4/12 → 12/12, 33 new tests; a follow-up check against the original rules caught and fixed a regression (`c34dcb1`). | `[mm:ss–mm:ss]` |
-| **Siddarth** | `2025aa05446` | **SQLite State & Scripts** (`repository.py`, `run_scenarios.py`) | `tests/test_repository.py`, `tests/test_state_continuity.py` | Review `api.py` & `domain_data.py` | `f4582df` | Overlapping messages could overwrite each other; added a turn check with up to 3 retries (AI-assisted). | `[mm:ss–mm:ss]` |
-| **Abhinav** | `2025aa05473` | **L6 Semantic Retrieval & L7–L8 Grounded RAG** (`src/agri_navigator/retrieval.py`, `grounded_answer.py`, `scripts/initialise_data.py`, `data/raw/*.md`) | `tests/test_retrieval_and_rag.py` (`test_semantic_retrieval_returns_relevant_section_with_crop_filter`, `test_citation_validator_rejects_missing_or_hallucinated_citations`) | Reviewed Siddarth's `repository.py` and its API integration: [`docs/reviews/abhinav_review_repository_state.md`](docs/reviews/abhinav_review_repository_state.md) | `c8db46b`, `7531c55`, `1732142` (PR #5); `326dfe0` (PR #6) | Answers lost key facts and listed unused sources: exact-word sentence ranking dropped the crown-root sentence ("stages" vs "stage", review R-1) and the answer cited a chunk it never showed (R-2); added stem matching and built citations from the chunks actually written. Tightened `validate_citations` so malformed tokens such as `[DOC-WHEAT-01#sec-999junk]` or unclosed brackets no longer pass. Integration fixes from the team review: HTTP 409 instead of 500 after exhausted session retries, and the pending crop question is kept after a non-crop reply. 7 new tests. | `[mm:ss–mm:ss]` |
+| **Ravi** | `2025aa05029` | **API Layer & Configuration** (`src/agri_navigator/api.py`, `config.py`, `schemas.py`: `create_app`, `/health`, `/sessions`, `/chat`, Pydantic contracts) | `tests/test_api.py`, `tests/test_config.py` (startup, settings overrides, invalid requests and state preservation) | Review `orchestrator.py` & `repository.py` | `a85d672` | Fixed ignored Python settings overrides and moved storage/model initialization to application startup. | `TODO: mm:ss–mm:ss (video)` |
+| **Pritish** | `2025aa05686` | **Orchestrator & Safety Guardrails** (`src/agri_navigator/orchestrator.py`, `domain_data.py`: `extract_unsupported_crop`, `is_prescriptive_request`; `scripts/probe_guardrails.py`) | `tests/test_orchestrator.py`, `tests/test_negative_cases.py` (33 guardrail cases) | Reviewed `retrieval.py` & `grounded_answer.py`: [`docs/reviews/pritish_review_retrieval_grounded_answer.md`](../docs/reviews/pritish_review_retrieval_grounded_answer.md) | `39f6392`, `1549d2e`, `c34dcb1`, `a475c09`, `f292f38`, `3385202` | Keyword rules read symptom colours/textures as crops ("orange pustules" on wheat refused as crop *orange*) and missed paraphrased dosage requests ("how much fertilizer per acre", "which fungicide is best"); rewrote the rules (crop words need crop context; prescriptive = quantity cue + farm input, or product choice). Probes 4/12 → 12/12, 33 new tests; a follow-up check against the original rules caught and fixed a regression (`c34dcb1`). | `TODO: mm:ss–mm:ss (video)` |
+| **Siddarth** | `2025aa05446` | **SQLite State & Scripts** (`repository.py`, `run_scenarios.py`) | `tests/test_repository.py`, `tests/test_state_continuity.py` | Review `api.py` & `domain_data.py` | `f4582df` | Overlapping messages could overwrite each other; added a turn check with up to 3 retries (AI-assisted). | `TODO: mm:ss–mm:ss (video)` |
+| **Abhinav** | `2025aa05473` | **L6 Semantic Retrieval & L7–L8 Grounded RAG** (`src/agri_navigator/retrieval.py`, `grounded_answer.py`, `scripts/initialise_data.py`, `data/raw/*.md`) | `tests/test_retrieval_and_rag.py` (`test_semantic_retrieval_returns_relevant_section_with_crop_filter`, `test_citation_validator_rejects_missing_or_hallucinated_citations`) | Reviewed Siddarth's `repository.py` and its API integration: [`docs/reviews/abhinav_review_repository_state.md`](docs/reviews/abhinav_review_repository_state.md) | `c8db46b`, `7531c55`, `1732142` (PR #5); `326dfe0` (PR #6) | Answers lost key facts and listed unused sources: exact-word sentence ranking dropped the crown-root sentence ("stages" vs "stage", review R-1) and the answer cited a chunk it never showed (R-2); added stem matching and built citations from the chunks actually written. Tightened `validate_citations` so malformed tokens such as `[DOC-WHEAT-01#sec-999junk]` or unclosed brackets no longer pass. Integration fixes from the team review: HTTP 409 instead of 500 after exhausted session retries, and the pending crop question is kept after a non-crop reply. 7 new tests. | `TODO: mm:ss–mm:ss (video)` |
 
 **Initial shared implementation commits (Abhinav’s Git identity):**
 
@@ -507,7 +507,7 @@ contribution declarations and the repository and Microsoft Stream links. The
 coordinator must check the extracted package and link access before uploading.
 
 - **GitHub:** `https://github.com/its-abhinav-mandloi/conversational-ai-p35` (tag `assignment-1`)
-- **Microsoft Stream:** **[TEAM-TO-FILL]** (see `STREAM_LINK.txt`)
+- **Microsoft Stream:** **TODO: add the Microsoft Stream URL after recording** (see `STREAM_LINK.txt`)
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -538,7 +538,7 @@ AI coding assistance (Google Antigravity agent; Gemini model) was used during Ph
 
 ### 3. Team Verification Checklist (To Be Completed by Members)
 - [ ] Every team member has read and executed their assigned module locally.
-- [ ] Every team member has made real, verified Git commits reflecting their adaptations/tests.
+- [x] Every team member has made real, verified Git commits reflecting their adaptations/tests.
 - [ ] Every screenshot, commit ID, and video timestamp in the final PDF report was directly observed by the team.
 
 ### 4. Representative Prompt
