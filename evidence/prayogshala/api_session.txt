@@ -1,0 +1,14 @@
+GET  /health   -> {'status': 'ok', 'project': 'P35 - Agricultural Knowledge Navigator', 'llm_mode': 'local-only', 'embedding_backend': 'sentence-transformers', 'embedding_model': 'sentence-transformers/all-MiniLM-L6-v2', 'indexed_chunks': 24, 'sqlite_ok': True, 'chroma_ok': True, 'supported_crops': ['wheat', 'rice', 'tomato', 'maize', 'potato']}
+POST /sessions -> sess-6735917111d2
+POST /chat 'Why are lower leaves turning yellow?' -> CLARIFY_CROP
+To retrieve accurate crop-care educational guidance, could you please clarify **which crop type** you are asking about?
+
+Currently supported crops in the educational corpus: **wheat, rice, tomato, maize, potato** (or ask a general soil/irrigation/IPM question).
+
+POST /chat 'wheat' -> RETRIEVE_AND_ANSWER | crop: wheat | citations: ['DOC-WHEAT-01#sec-2', 'DOC-WHEAT-01#sec-3']
+Based on the permitted educational documents for **wheat**:
+
+- **[DOC-WHEAT-01#sec-2] Section 2: Recognizing Leaf Yellowing and Nutrient Indicators:** Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing on younger upper leaves may point to micronutrient availability constraints in high-pH soils, such as iron or zinc limitations.
+- **[DOC-WHEAT-01#sec-3] Section 3: Scouting for Wheat Rust and Foliar Diseases:** Wheat rusts—including yellow (stripe) rust, brown (leaf) rust, and black (stem) rust—are fungal diseases monitored through routine field scouting. Stripe rust typically appears as linear rows of yellow-orange pustules along leaf veins during cool, humid weather, whereas leaf rust forms scattered orange-brown pustules.
+
+*Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.

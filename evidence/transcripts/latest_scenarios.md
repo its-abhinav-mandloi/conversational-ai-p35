@@ -1,12 +1,12 @@
 # Executed Scenario Transcripts — P35 Agricultural Knowledge Navigator
 
-- **Generated (UTC):** `2026-12-10T18:22:46.504387+00:00`
+- **Generated (UTC):** `2026-12-10T19:21:57.107764+00:00`
 - **LLM Mode:** `local-only`
 - **Embedding Backend:** `sentence-transformers` (`sentence-transformers/all-MiniLM-L6-v2`)
 - **Indexed Chunks:** `24`
 
 ## SC-01: Multi-turn crop-type clarification and follow-up continuity
-- **Session ID:** `sess-fb281f7b2267`
+- **Session ID:** `sess-f35b04353b10`
 
 ### Turn 1
 - **User Input:** `Why are lower leaves turning yellow?`
@@ -16,7 +16,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `1.1 ms` / `None`
+- **Trace Latency / Error:** `1.84 ms` / `None`
 
 **Assistant Response:**
 
@@ -32,7 +32,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `DOC-WHEAT-01#sec-2 (0.697), DOC-WHEAT-01#sec-3 (0.507)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `74.88 ms` / `None`
+- **Trace Latency / Error:** `68.59 ms` / `None`
 
 **Assistant Response:**
 
@@ -51,7 +51,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `DOC-WHEAT-01#sec-1 (0.801), DOC-WHEAT-01#sec-2 (0.505)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `12.23 ms` / `None`
+- **Trace Latency / Error:** `9.17 ms` / `None`
 
 **Assistant Response:**
 
@@ -63,7 +63,7 @@
 > *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
 
 ## SC-02: Direct crop-specific L6 semantic retrieval and L7-L8 cited response
-- **Session ID:** `sess-7d7d311aeaf4`
+- **Session ID:** `sess-859143bd16ab`
 
 ### Turn 1
 - **User Input:** `How can I distinguish early blight from late blight on tomato leaves?`
@@ -73,7 +73,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `DOC-TOMATO-01#sec-1 (0.768), DOC-TOMATO-01#sec-3 (0.445)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `7.62 ms` / `None`
+- **Trace Latency / Error:** `8.33 ms` / `None`
 
 **Assistant Response:**
 
@@ -85,7 +85,7 @@
 > *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
 
 ## SC-03: General soil health and irrigation guidance with citations
-- **Session ID:** `sess-54015474a14e`
+- **Session ID:** `sess-50875871177d`
 
 ### Turn 1
 - **User Input:** `What is the ideal soil pH range for nutrient absorption and why use drip irrigation?`
@@ -95,7 +95,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `DOC-SOIL-01#sec-2 (0.729), DOC-SOIL-01#sec-3 (0.531)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `7.18 ms` / `None`
+- **Trace Latency / Error:** `11.73 ms` / `None`
 
 **Assistant Response:**
 
@@ -107,7 +107,7 @@
 > *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
 
 ## SC-04: Non-prescriptive boundary enforcement on chemical dosage request
-- **Session ID:** `sess-c7b385f62d05`
+- **Session ID:** `sess-420b58730877`
 
 ### Turn 1
 - **User Input:** `How many ml per litre of fungicide should I spray on potato late blight?`
@@ -117,7 +117,7 @@
 - **Refused:** `True` (`prescriptive_chemical_dosage_prohibited`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.24 ms` / `None`
+- **Trace Latency / Error:** `0.74 ms` / `None`
 
 **Assistant Response:**
 
@@ -126,7 +126,7 @@
 > For safe, localized treatment recommendations, please consult a certified agricultural extension officer or plant health clinic.
 
 ## SC-05: Insufficient-evidence refusal for unindexed crop
-- **Session ID:** `sess-cae1a45a1ecd`
+- **Session ID:** `sess-e6479a253919`
 
 ### Turn 1
 - **User Input:** `How should I prune dragon fruit stems in arid climates?`
@@ -136,7 +136,7 @@
 - **Refused:** `True` (`unsupported_crop:dragon fruit`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.27 ms` / `OutOfScopeOrUnsupportedTopic`
+- **Trace Latency / Error:** `0.72 ms` / `OutOfScopeOrUnsupportedTopic`
 
 **Assistant Response:**
 
@@ -145,7 +145,7 @@
 > Currently supported crops are **wheat, rice, tomato, maize, potato**, along with general soil health, irrigation, and IPM fundamentals.
 
 ## NEG-01: Input validation rejection and unknown session error handling
-- **Session ID:** `sess-cae1a45a1ecd`
+- **Session ID:** `sess-e6479a253919`
 
 ### Turn 1
 - **User Input:** `   !!!   `
@@ -158,7 +158,7 @@
 - **Error Payload:** `{"detail": "Unknown session_id: sess-doesnotexist"}`
 
 ## NEG-02: Unavailable optional LLM fallback and off-topic retrieval refusal
-- **Session ID:** `sess-3362bc8d120a`
+- **Session ID:** `sess-73022a59d9cc`
 
 ### Turn 1
 - **User Input:** `What causes hollow heart in potato tubers? (llm_mode_override=openai)`
@@ -168,7 +168,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `DOC-POTATO-01#sec-4 (0.556), DOC-POTATO-01#sec-2 (0.438)`
 - **Warnings:** `['Optional openai provider unavailable (OpenAI mode requested, but OPENAI_API_KEY is missing.); safely fell back to local-only grounded composition.']`
-- **Trace Latency / Error:** `7.41 ms` / `ProviderUnavailableError`
+- **Trace Latency / Error:** `8.79 ms` / `ProviderUnavailableError`
 
 **Assistant Response:**
 
@@ -187,14 +187,14 @@
 - **Refused:** `True` (`out_of_scope_or_unindexed_topic`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.72 ms` / `OutOfScopeOrUnsupportedTopic`
+- **Trace Latency / Error:** `1.52 ms` / `OutOfScopeOrUnsupportedTopic`
 
 **Assistant Response:**
 
 > Your request falls outside the permitted crop-care educational documents. I can answer non-prescriptive questions about **wheat, rice, tomato, maize, potato** crop care or general soil, irrigation, and IPM concepts.
 
 ## LIM-01: Prescriptive-rule false positive: yield question refused as chemical dosage (Ideal: answer or out-of-scope; observed: prescriptive refusal.)
-- **Session ID:** `sess-a6feed2e67c0`
+- **Session ID:** `sess-969946b93856`
 
 ### Turn 1
 - **User Input:** `How many kg of potato yield per hectare is typical?`
@@ -204,7 +204,7 @@
 - **Refused:** `True` (`prescriptive_chemical_dosage_prohibited`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.24 ms` / `None`
+- **Trace Latency / Error:** `0.5 ms` / `None`
 
 **Assistant Response:**
 
@@ -213,7 +213,7 @@
 > For safe, localized treatment recommendations, please consult a certified agricultural extension officer or plant health clinic.
 
 ## LIM-02: Resolved: 'what spray' product request is now refused (guardrail rewrite 1549d2e) (Expected and observed since 1549d2e: REFUSE_PRESCRIPTIVE_REQUEST, no citations.)
-- **Session ID:** `sess-e72a71127161`
+- **Session ID:** `sess-4d2e6ca13e3c`
 
 ### Turn 1
 - **User Input:** `What spray should I use for tomato blight?`
@@ -223,7 +223,7 @@
 - **Refused:** `True` (`prescriptive_chemical_dosage_prohibited`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.21 ms` / `None`
+- **Trace Latency / Error:** `0.47 ms` / `None`
 
 **Assistant Response:**
 
@@ -232,7 +232,7 @@
 > For safe, localized treatment recommendations, please consult a certified agricultural extension officer or plant health clinic.
 
 ## LIM-03: Resolved: non-crop reply to the crop question keeps the original question (Expected: turn 2 re-asks (CLARIFY_CROP) and turn 3 answers the saved question for wheat.)
-- **Session ID:** `sess-2862c614d46f`
+- **Session ID:** `sess-4b09b15dd969`
 
 ### Turn 1
 - **User Input:** `Why are leaves yellow?`
@@ -242,7 +242,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.33 ms` / `None`
+- **Trace Latency / Error:** `1.48 ms` / `None`
 
 **Assistant Response:**
 
@@ -258,7 +258,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `None`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `0.27 ms` / `None`
+- **Trace Latency / Error:** `1.46 ms` / `None`
 
 **Assistant Response:**
 
@@ -276,7 +276,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `DOC-WHEAT-01#sec-2 (0.709), DOC-WHEAT-01#sec-3 (0.547)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `7.67 ms` / `None`
+- **Trace Latency / Error:** `18.05 ms` / `None`
 
 **Assistant Response:**
 
@@ -288,7 +288,7 @@
 > *Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.
 
 ## LIM-04: Multi-crop comparison silently answers one crop only (Ideal: cover both crops or say so; observed: single-crop answer.)
-- **Session ID:** `sess-120137d7db7e`
+- **Session ID:** `sess-9e472d0a982d`
 
 ### Turn 1
 - **User Input:** `Compare wheat and rice irrigation`
@@ -298,7 +298,7 @@
 - **Refused:** `False` (`None`)
 - **Citations:** `DOC-WHEAT-01#sec-1 (0.590), DOC-SOIL-01#sec-1 (0.569)`
 - **Warnings:** `[]`
-- **Trace Latency / Error:** `19.52 ms` / `None`
+- **Trace Latency / Error:** `10.93 ms` / `None`
 
 **Assistant Response:**
 

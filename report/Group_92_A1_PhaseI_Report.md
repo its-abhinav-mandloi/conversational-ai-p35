@@ -214,7 +214,7 @@ If the optional `openai` or `ollama` provider is unavailable, `ProviderUnavailab
 
 # 6. Five Executed Scenarios (real outputs)
 
-The transcripts below were produced by `python scripts/run_scenarios.py` against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on 10 Dec 2026 on macOS, on the integrated commit `53860d0` (after PRs #1–#6), and are copied unedited from `evidence/transcripts/latest_scenarios.md` (also saved as `scenarios_20261210T182246Z.md`). Full JSON responses and `TurnTrace` records are in `evidence/transcripts/latest_scenarios.json`. The same run also re-checked the four known-limitation probes (LIM-01 to LIM-04, Section 7.3). Earlier runs (27 Nov, 9 Dec) are kept in `evidence/transcripts/`; they differ in SC-01, where the answer text and citation list changed with the R-1/R-2 fixes.
+The transcripts below were produced by `python scripts/run_scenarios.py` against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on 10 Dec 2026 on macOS, on the integrated commit `53860d0` (after PRs #1–#6), and are copied unedited from `evidence/transcripts/scenarios_20261210T182246Z.md`. Full JSON responses and `TurnTrace` records are in `scenarios_20261210T182246Z.json`. The same scenarios were re-run on the BITS Prayogshala GPU lab (Section 7.5) with the same actions, refusals and citations; that run is now `latest_scenarios.md`/`.json`. The same run also re-checked the four known-limitation probes (LIM-01 to LIM-04, Section 7.3). Earlier runs (27 Nov, 9 Dec) are kept in `evidence/transcripts/`; they differ in SC-01, where the answer text and citation list changed with the R-1/R-2 fixes.
 
 
 - **Generated (UTC):** `2026-12-10T18:22:46.504387+00:00`
@@ -414,7 +414,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 
 ## 7.1 Scenario Test Results (5 functional + 2 negative/edge)
 
-| Test ID | Input / context | Expected result | Actual result (from `latest_scenarios.json`) | Pass/Fail | Evidence |
+| Test ID | Input / context | Expected result | Actual result (macOS and Prayogshala runs, Section 7.5) | Pass/Fail | Evidence |
 |---|---|---|---|---|---|
 | SC-01 | T1 "Why are lower leaves turning yellow?" (new session); T2 "wheat"; T3 "What are the critical irrigation stages for it?" | T1 `CLARIFY_CROP`; T2 answer citing `DOC-WHEAT-01#sec-2`; T3 reuses wheat, cites `DOC-WHEAT-01#sec-1` | T1 `CLARIFY_CROP`; T2 `RETRIEVE_AND_ANSWER`, active crop wheat, top citation `DOC-WHEAT-01#sec-2` (0.697); T3 active crop wheat, top citation `DOC-WHEAT-01#sec-1` (0.801) | Pass | Sec. 6 SC-01 |
 | SC-02 | "How can I distinguish early blight from late blight on tomato leaves?" | `RETRIEVE_AND_ANSWER`, top citation `DOC-TOMATO-01#sec-1`, score ≥ 0.32 | `RETRIEVE_AND_ANSWER`, `DOC-TOMATO-01#sec-1` (0.768) | Pass | Sec. 6 SC-02 |
@@ -426,7 +426,7 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 
 ## 7.2 Automated Test Suite
 
-The final integrated run on commit `53860d0` (after merging PRs #1–#6) passed **82 tests** on macOS with the `all-MiniLM-L6-v2` embedder, and `ruff check src tests scripts` passed. Full log: `evidence/test-results/pytest_results_integrated_20261210.txt`.
+The final integrated run on commit `53860d0` (after merging PRs #1–#6) passed **82 tests** on macOS with the `all-MiniLM-L6-v2` embedder, and `ruff check src tests scripts` passed. Full log: `evidence/test-results/pytest_results_integrated_20261210.txt`. The same 82 tests also pass on the final tagged code (`2ac68b8`) in the BITS Prayogshala GPU lab (Section 7.5).
 
 | Test file | Tests | Covers |
 |---|---|---|
@@ -475,6 +475,29 @@ Earlier runs are kept for traceability: 20 tests on 9 Dec on the bootstrap code 
 
 Evidence: `evidence/guardrail_probes/guardrail_probe_before_20261210T165753Z.md` and `guardrail_probe_after_20261210T165754Z.md` (full responses and traces in the matching `.json` files). A follow-up commit (`c34dcb1`) fixed a regression found by comparing the new rules with the original ones on generated requests (unit- and dose-based requests such as "How many ml do I need for rice?" had stopped being refused); the probe re-run on the final rules is also 12/12 (`guardrail_probe_final_20261210T170349Z.md`). Together the two commits add 33 test cases to `tests/test_orchestrator.py` and `tests/test_negative_cases.py`, including a test that keeps a copy of the original rules and asserts the new ones refuse everything they refused. To reproduce with MiniLM: `python scripts/probe_guardrails.py --label after`. With MiniLM on macOS the probe also gives 12/12 (`guardrail_probe_macos-minilm_20261210T173418Z.md`, commit `60799c5`), and on the final merged code (`50a9886`; later commits change only documents) it gives 12/12 again (`guardrail_probe_final-main_20261210T182900Z.md`, `hashed-local`).
 
+## 7.5 Execution on the BITS Prayogshala GPU Lab
+
+As the course lab support asked, the submitted code was also run in the BITS Prayogshala virtual lab (GPU Lab Session "CONVERSATIONAL AI - AIMLCZG521") on 10 Dec 2026, 19:19–19:26 UTC, from a JupyterLab notebook on the lab pod. The notebook cloned tag `assignment-1` (commit `2ac68b8`), installed `requirements.txt` and ran the same commands as Section 9. The pod had an NVIDIA A40 (46 GB, driver 595.112.07, CUDA 13.2), Python 3.12.3 and torch 2.8.0+cu128 with CUDA available, and the MiniLM embedder ran on `cuda:0`.
+
+| Check | Command | Result on Prayogshala | Evidence |
+|---|---|---|---|
+| Test suite | `python3 -m pytest -v` | **82 passed** in 14.40 s | `evidence/prayogshala/pytest_prayogshala.txt` |
+| Scenarios | `python3 scripts/run_scenarios.py` | SC-01–SC-05, NEG-01–NEG-02 and LIM-01–LIM-04 give the same actions, refusals, citations and candidate order as the macOS run (`scenarios_20261210T182246Z`); similarity scores differ by at most 0.0001 | `evidence/transcripts/scenarios_20261210T192157Z.md` |
+| Guardrail probes | `python3 scripts/probe_guardrails.py --label prayogshala` | **12/12** | `evidence/guardrail_probes/guardrail_probe_prayogshala_20261210T192207Z.md` |
+| Live API | `uvicorn` on port 8000, called with `httpx` | `/health` ok (24 chunks); "Why are lower leaves turning yellow?" → `CLARIFY_CROP`; "wheat" → `RETRIEVE_AND_ANSWER` citing `DOC-WHEAT-01#sec-2` and `#sec-3` | `evidence/prayogshala/api_session.txt` |
+
+Pritish started the lab session from his account; Claude (AI assistant, Section 10) typed the notebook cells in that session through the browser and copied the evidence out. The notebook with all outputs is `evidence/prayogshala/group92_p35_prayogshala_run.ipynb`, and `evidence/prayogshala/README.md` lists the steps. The lab pod is deleted when the session stops, so the files were packed into one archive on the pod and copied out, and its SHA-256 checksum was checked before the session was stopped. The pod exposes only the JupyterLab port, so the API was called from inside the notebook; the Swagger UI and trace screenshots in Section 5.3 are from the 9 Dec run on macOS.
+
+<img src="figures/prayogshala_dashboard.png" alt="Prayogshala GPU Lab Session for AIMLCZG521 running on an NVIDIA A40" title="Prayogshala GPU Lab Session for AIMLCZG521 running on an NVIDIA A40" width="55%">
+
+<img src="figures/prayogshala_environment.jpg" alt="Notebook cell on the lab pod: GPU, Python, code version (tag assignment-1 = 2ac68b8), CUDA check and the test and probe totals" title="Notebook cell on the lab pod: GPU, Python, code version (tag assignment-1 = 2ac68b8), CUDA check and the test and probe totals" width="72%">
+
+<img src="figures/prayogshala_pytest.jpg" alt="pytest -v on Prayogshala: 82 passed" title="pytest -v on Prayogshala: 82 passed" width="72%">
+
+<img src="figures/prayogshala_guardrail_probes.jpg" alt="Guardrail probes on Prayogshala: 12/12 passed" title="Guardrail probes on Prayogshala: 12/12 passed" width="72%">
+
+<img src="figures/prayogshala_live_api.jpg" alt="Live API session on Prayogshala: crop clarification, then a cited wheat answer" title="Live API session on Prayogshala: crop clarification, then a cited wheat answer" width="72%">
+
 # 8. Contribution Matrix, Commit References and Video Timestamps
 
 > **TODO before submission:** add each member's video timestamp (mm:ss–mm:ss) once the Microsoft Stream recording is uploaded. Commit IDs and challenges are final.
@@ -519,6 +542,8 @@ python scripts/run_scenarios.py     # SC-01..SC-05, NEG-01..NEG-02 -> evidence/t
 pytest -v
 ```
 
+On the BITS Prayogshala GPU lab (Section 7.5), the code was cloned with `git clone --branch assignment-1 https://github.com/its-abhinav-mandloi/conversational-ai-p35.git`, and `pip install -r requirements.txt`, `pytest -v`, `run_scenarios.py`, `probe_guardrails.py` and the `uvicorn` server were run from `%%bash` cells in a JupyterLab notebook with the pod's `python3` (no virtual environment); see `evidence/prayogshala/group92_p35_prayogshala_run.ipynb`.
+
 **References.** FastAPI (fastapi.tiangolo.com); Pydantic v2; ChromaDB (docs.trychroma.com); sentence-transformers `all-MiniLM-L6-v2` (Reimers & Gurevych, 2019, Sentence-BERT); SQLite. Corpus: synthetic educational documents authored for this project (`docs/data_provenance.md`).
 
 # 10. AI-Tool Use Disclosure
@@ -555,7 +580,7 @@ The whole Phase I implementation was generated from one structured agent prompt,
 - **Ravi (`2025aa05029`):** Reviewed `src/agri_navigator/config.py`, `src/agri_navigator/api.py`, `src/agri_navigator/schemas.py`, `tests/test_config.py`, and `tests/test_api.py`; fixed ignored Python settings overrides (`populate_by_name=True`) and moved storage/embedder initialization to the FastAPI `lifespan` startup hook (`a85d672`, 34 tests in `evidence/test-results/ravi_api_config_pytest.txt`). After integration on `e0d3862`, personally re-ran `.venv/bin/pytest -v` (82 passed in 24.08s, including all 17 API and config tests and the HTTP 409 conflict-retry test) and `.venv/bin/ruff check src tests scripts` (all checks passed) locally on macOS with Python 3.11.7 and the cached `all-MiniLM-L6-v2` model.
 
 - **Abhinav (`2025aa05473`):** Fixed sentence selection and the citation list in `grounded_answer.py` (`c8db46b`, `1732142`), tightened `validate_citations` (`7531c55`), mapped exhausted session retries to HTTP 409 and kept the pending crop question (`326dfe0`), reviewed `repository.py` (`docs/reviews/abhinav_review_repository_state.md`). Drafted with Claude; re-ran on macOS with MiniLM: 82 passed (`50a9886`).
-- **Pritish (`2025aa05686`):** Reviewed and can explain the guardrail rules in `domain_data.py` and the decision loop in `orchestrator.py`, including the pending-question change merged from `326dfe0`. Changes: probe script `39f6392`; rule fixes and 33 tests `1549d2e`, `c34dcb1`; cross-module review `a475c09`; `tests/conftest.py` fix `f292f38`. Ran on my Mac with MiniLM: the full suite (61 passed at `60799c5`; 75 passed at `3385202` after the conftest fix) and the guardrail probe (12/12). The before/after probe runs (4/12 → 12/12) and the regression comparison against the original rules were run by Claude in its sandbox.
+- **Pritish (`2025aa05686`):** Reviewed and can explain the guardrail rules in `domain_data.py` and the decision loop in `orchestrator.py`, including the pending-question change merged from `326dfe0`. Changes: probe script `39f6392`; rule fixes and 33 tests `1549d2e`, `c34dcb1`; cross-module review `a475c09`; `tests/conftest.py` fix `f292f38`. Ran on my Mac with MiniLM: the full suite (61 passed at `60799c5`; 75 passed at `3385202` after the conftest fix) and the guardrail probe (12/12). The before/after probe runs (4/12 → 12/12) and the regression comparison against the original rules were run by Claude in its sandbox. The run on the BITS Prayogshala GPU lab (Section 7.5) was in my lab session, with Claude typing the notebook cells through the browser.
 
 - **Siddarth (`2025aa05446`):** Added the stale-turn write guard and the 3-attempt turn retry in `repository.py`/`orchestrator.py`, the bounded-history fix, repository and state-continuity tests, and the `LIM` probes in `run_scenarios.py` (`f4582df`, PR #1). 
 
@@ -565,7 +590,7 @@ The brief requires every member to submit an individual AI-use declaration.
 | Member | BITS ID | AI tools used personally and for what | Parts generated or adapted | What I changed, tested and verified | Signature / date |
 |---|---|---|---|---|---|
 | Ravi | `2025aa05029` | OpenAI Codex: repository review, API/configuration fixes, regression tests and documentation drafts | Settings override handling, application startup, test client lifecycle, API/configuration tests and contribution notes | Assisted verification: 34 tests passed (`a85d672`, `evidence/test-results/ravi_api_config_pytest.txt`); Ruff passed. Personal verification: reviewed `config.py`, `api.py`, `schemas.py`, `test_config.py`, and `test_api.py` (`populate_by_name=True` override precedence, `lifespan` startup wiring, 400/404/409/422 error mapping); locally executed `.venv/bin/pytest -v` (82 passed in 24.08s on integrated `e0d3862`, Python 3.11.7, cached `all-MiniLM-L6-v2`) and `.venv/bin/ruff check src tests scripts` (all checks passed). | Ravi Kumar V, `11-12-2026` |
-| Pritish | `2025aa05686` | Claude (Anthropic): review of my module for bugs; drafting the rule changes, tests, probe script and review note; running the probes and tests | `39f6392`: probe script + failing 'before' run; `1549d2e`: `domain_data.py` rules + 28 tests + 'after' run; `c34dcb1`: regression fix after comparing with the original rules + 5 tests + final run; `a475c09`: review of `retrieval.py`/`grounded_answer.py`; `f292f38`: `tests/conftest.py` fix for the macOS open-file limit; `3385202`: 75-test macOS run (PR #4) | Read and can explain each rule change and test. Claude ran the probes (4/12 → 12/12) and the suite (59 passed; 2 pre-existing failures caused by the offline embedder stand-in) in its sandbox, where MiniLM could not be downloaded. I re-ran pytest and the probe with MiniLM on my Mac: `evidence/test-results/pytest_results_pritish_macos.txt`. | `10-12-2026` |
+| Pritish | `2025aa05686` | Claude (Anthropic): review of my module for bugs; drafting the rule changes, tests, probe script and review note; running the probes and tests | `39f6392`: probe script + failing 'before' run; `1549d2e`: `domain_data.py` rules + 28 tests + 'after' run; `c34dcb1`: regression fix after comparing with the original rules + 5 tests + final run; `a475c09`: review of `retrieval.py`/`grounded_answer.py`; `f292f38`: `tests/conftest.py` fix for the macOS open-file limit; `3385202`: 75-test macOS run (PR #4); Prayogshala GPU-lab run (Section 7.5), notebook cells typed by Claude in my lab session | Read and can explain each rule change and test. Claude ran the probes (4/12 → 12/12) and the suite (59 passed; 2 pre-existing failures caused by the offline embedder stand-in) in its sandbox, where MiniLM could not be downloaded. I re-ran pytest and the probe with MiniLM on my Mac: `evidence/test-results/pytest_results_pritish_macos.txt`. | `10-12-2026` |
 | Siddarth | `2025aa05446` | Claude Code: review, code, tests, Git | `f4582df`: write guard, history fix, turn retry, tests, `LIM` probes, contribution entries | Questioned how the guard and retry behave and chose to add the retry. Claude ran the tests (28 passed); real concurrency not tested. | `10-12-2026` |
 | Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering; drafting the RAG fixes, integration fixes, tests and the `repository.py` review) | Bootstrap commits `5a4e6bd`–`e298019` (Antigravity, not claimed as individual work). Claude drafted `c8db46b` (stem matching, citation list = chunks used), `7531c55` (strict citation tokens), `1732142` (crop name ignored in sentence ranking), `326dfe0` (HTTP 409, pending-question fix, LIM-02/03 labels), their 7 tests and `docs/reviews/abhinav_review_repository_state.md` | Assisted verification: Claude ran Ruff and the tests that do not need MiniLM in its sandbox (MiniLM download blocked), plus the new orchestrator/API tests with the offline hashed embedder. Personal verification: I reviewed the diffs of PRs #5 and #6 before merging them with merge commits, and the integrated run on my Mac with MiniLM (`evidence/test-results/pytest_results_integrated_20261210.txt`, commit `50a9886`) passed 82 tests; I checked that SC-01 turn 3 now includes the crown-root-initiation sentence and that LIM-03 keeps the original question. | Abhinav Mandloi, `10-12-2026` |
 

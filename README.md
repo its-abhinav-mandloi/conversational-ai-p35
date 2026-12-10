@@ -123,6 +123,7 @@ ruff check src tests scripts
 ### Evidence Locations
 - Scenario transcripts & JSON traces: [`evidence/transcripts/latest_scenarios.md`](evidence/transcripts/latest_scenarios.md) and [`evidence/transcripts/latest_scenarios.json`](evidence/transcripts/latest_scenarios.json)
 - Pytest execution log: [`evidence/test-results/pytest_results.txt`](evidence/test-results/pytest_results.txt)
+- Run on the BITS Prayogshala GPU lab (82 tests passed, scenarios, 12/12 guardrail probes, live API session): [`evidence/prayogshala/README.md`](evidence/prayogshala/README.md)
 - Architecture & use-case specs: [`docs/architecture.md`](docs/architecture.md), [`docs/use_cases.md`](docs/use_cases.md), [`docs/project_scope.md`](docs/project_scope.md)
 
 ---
