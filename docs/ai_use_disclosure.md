@@ -35,5 +35,5 @@ The brief requires every member to submit an individual AI-use declaration.
 |---|---|---|---|---|---|
 | Ravi | `2025aa05029` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
 | Pritish | `2025aa05686` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
-| Siddarth | `2025aa05446` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Siddarth | `2025aa05446` | Claude Code (Anthropic): repository review, drafting code and tests, Git assistance | Drafted by Claude in commit `f4582df`: stale-write guard in `repository.py`, turn retry in `orchestrator.py`, history-limit fix, `tests/test_repository.py`, retry tests in `tests/test_state_continuity.py`, limitation probes in `scripts/run_scenarios.py`, and the CONTRIBUTIONS row | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
 | Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering) | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
