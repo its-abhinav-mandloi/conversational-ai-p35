@@ -29,7 +29,7 @@ We declare that the identified contributions are accurate, code and evaluation e
 |---|---|---|---|---|
 | Ravi | `2025aa05029` | API startup and configuration fixes; API/configuration regression tests | `a85d672` | Ravi Kumar V, `11-12-2026` |
 | Pritish | `2025aa05686` | Guardrail rules in `domain_data.py`, 33 tests, guardrail probe script and before/after evidence, cross-module review (AI-assisted) | `39f6392`, `1549d2e`, `c34dcb1`, `a475c09`, `f292f38`, `3385202` | Pritish Joshi, `10-12-2026` |
-| Siddarth | `2025aa05446` | State persistence, turn retry, repository tests, scenario probes (AI-assisted) | `f4582df`, PR #1 | `10-12-2026` |
+| Siddarth | `2025aa05446` | State persistence, turn retry, repository tests, scenario probes (AI-assisted) | `f4582df`, PR #1 | `[Siddarth: add your full name]`, `10-12-2026` |
 | Abhinav | `2025aa05473` | `grounded_answer.py` sentence selection, citation list and citation validation; API 409 mapping and pending-question fix; 7 tests; review of `repository.py` (AI-assisted) | `c8db46b`, `7531c55`, `1732142`, `326dfe0`, PRs #5 and #6 | Abhinav Mandloi, `10-12-2026` |
 
 ## API and configuration changes
