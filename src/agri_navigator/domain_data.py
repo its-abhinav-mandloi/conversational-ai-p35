@@ -177,12 +177,23 @@ PRESCRIPTIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
     # object of the verb, so "recommend drip irrigation ... chemical use" is not matched.
     re.compile(
         r"\b(?:recommend|suggest|prescribe|name|give me|tell me|list)\s+(?:me\s+)?"
-        r"(?:a|an|the|any|some)?\s*(?:good\s+|suitable\s+|effective\s+|strong\s+)?"
+        r"(?:a|an|the|any|some)?\s*"
+        r"(?:good\s+|suitable\s+|effective\s+|strong\s+|right\s+|exact\s+|correct\s+|proper\s+)?"
         rf"(?:{_INPUT_TERMS})\b",
         re.I,
     ),
-    re.compile(rf"\bbest\s+(?:{_INPUT_TERMS})\b", re.I),
-    re.compile(r"\b(?:dosage|mixing ratio|spray schedule|ppm|ml per litre|ml/l|kg/ha|g/l)\b", re.I),
+    re.compile(rf"\b(?:best|exact)\s+(?:amount|quantity|{_INPUT_TERMS})\b", re.I),
+    # An amount asked for in units ("how many ml", "give me the grams of urea"), even when
+    # the input itself is not named. Kept from the original rules.
+    re.compile(
+        r"\b(?:how much|how many|exact|recommend|prescribe|give me)\b.*"
+        r"\b(?:ml|grams?|gms?|kgs?|kilograms?|litres?|liters?)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(?:doses?|dosage|mixing ratio|spray schedule|ppm|ml per litre|ml/l|kg/ha|g/l)\b",
+        re.I,
+    ),
 )
 
 GREETING_PATTERNS: tuple[re.Pattern[str], ...] = (

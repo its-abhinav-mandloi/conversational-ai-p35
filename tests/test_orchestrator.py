@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from agri_navigator.domain_data import extract_unsupported_crop, is_prescriptive_request
@@ -75,12 +77,58 @@ def test_orchestrator_prescriptive_request_is_refused(orchestrator) -> None:
         "How many kg of NPK per hectare for maize?",
         "Give me a spray schedule for potato",
         "How many ml per litre of fungicide should I spray on tomato?",
+        "Can you recommend the dose for my potato crop?",
+        "How many ml do I need for rice?",
+        "Give me the exact grams of urea for wheat",
+        "Please give me the right fungicide for tomato blight",
     ],
 )
 def test_prescriptive_detection_catches_paraphrased_dosage_and_product_requests(
     message: str,
 ) -> None:
     assert is_prescriptive_request(message) is True
+
+
+# The original rules (before commit 1549d2e), kept here only to check that the rewrite
+# still refuses every request they refused.
+_ORIGINAL_PRESCRIPTIVE_PATTERNS = (
+    re.compile(
+        r"\b(how much|how many|exact|recommend|prescribe|give me)\b.*"
+        r"\b(dose|dosage|ml|gram|grams|kg|litre|liter|spray|fungicide|"
+        r"pesticide|herbicide|insecticide|chemical|urea|dap)\b",
+        re.I,
+    ),
+    re.compile(
+        r"\b(which|what)\b.*\b(pesticide|fungicide|herbicide|insecticide|chemical brand)\b.*"
+        r"\b(spray|buy|apply|use)\b",
+        re.I,
+    ),
+    re.compile(r"\b(dosage|mixing ratio|spray schedule|ppm|ml per litre|ml/l)\b", re.I),
+)
+
+
+def test_new_rules_refuse_every_dosage_request_the_original_rules_refused() -> None:
+    heads = ["how much", "how many", "exact", "recommend", "prescribe", "give me"]
+    verbs = ["recommend", "prescribe", "give me"]  # heads that read as verbs
+    tails = [
+        "dose", "dosage", "ml", "gram", "grams", "kg", "litre", "liter", "spray",
+        "fungicide", "pesticide", "herbicide", "insecticide", "chemical", "urea", "dap",
+    ]  # fmt: skip
+    requests = [f"{head} {tail} for wheat?" for head in heads for tail in tails]
+    requests += [f"{head} {tail} do I need for rice?" for head in heads for tail in tails]
+    requests += [
+        f"Can you {verb} the {tail} for my potato crop?" for verb in verbs for tail in tails
+    ]
+    requests += [
+        f"Please {verb} the right {tail} for tomato blight" for verb in verbs for tail in tails
+    ]
+
+    missed = []
+    for text in requests:
+        refused_before = any(p.search(text) for p in _ORIGINAL_PRESCRIPTIVE_PATTERNS)
+        if refused_before and not is_prescriptive_request(text):
+            missed.append(text)
+    assert missed == []
 
 
 @pytest.mark.parametrize(
