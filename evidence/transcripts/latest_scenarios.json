@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-27T11:56:55.379732+00:00",
+  "generated_at_utc": "2026-12-10T18:22:46.504387+00:00",
   "health": {
     "status": "ok",
     "project": "P35 - Agricultural Knowledge Navigator",
@@ -21,14 +21,14 @@
     {
       "scenario_id": "SC-01",
       "title": "Multi-turn crop-type clarification and follow-up continuity",
-      "session_id": "sess-6174547a903e",
+      "session_id": "sess-fb281f7b2267",
       "turns": [
         {
           "user": "Why are lower leaves turning yellow?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-6174547a903e",
+              "session_id": "sess-fb281f7b2267",
               "turn_number": 1,
               "intent": "crop_care_query",
               "action": "CLARIFY_CROP",
@@ -42,8 +42,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-d3dc455b7974",
-                "session_id": "sess-6174547a903e",
+                "trace_id": "tr-65742a13f251",
+                "session_id": "sess-fb281f7b2267",
                 "turn_number": 1,
                 "normalized_input": "Why are lower leaves turning yellow?",
                 "intent": "crop_care_query",
@@ -71,9 +71,9 @@
                 "validation_result": "clarification_requested",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.71,
+                "latency_ms": 1.1,
                 "error_class": null,
-                "timestamp": "2026-11-27T11:56:55.391582+00:00"
+                "timestamp": "2026-12-10T18:22:46.511127+00:00"
               }
             }
           }
@@ -83,7 +83,7 @@
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-6174547a903e",
+              "session_id": "sess-fb281f7b2267",
               "turn_number": 2,
               "intent": "crop_clarification_reply",
               "action": "RETRIEVE_AND_ANSWER",
@@ -109,15 +109,6 @@
                   "section": "Section 3: Scouting for Wheat Rust and Foliar Diseases",
                   "similarity_score": 0.5067,
                   "excerpt": "Wheat rusts\u2014including yellow (stripe) rust, brown (leaf) rust, and black (stem) rust\u2014are fungal diseases monitored through routine field scouting. Stripe rust typically appears as linear rows of yellow-orange pustules al..."
-                },
-                {
-                  "source_id": "DOC-WHEAT-01#sec-1",
-                  "doc_id": "DOC-WHEAT-01",
-                  "title": "Wheat Crop-Care Educational Guide",
-                  "crop_type": "wheat",
-                  "section": "Section 1: Critical Irrigation Stages in Wheat",
-                  "similarity_score": 0.4138,
-                  "excerpt": "Wheat requires balanced soil moisture rather than continuous standing water. In educational agronomy references, crown root initiation (around 20 to 25 days after sowing) is considered the most moisture-sensitive stage b..."
                 }
               ],
               "confidence": 0.6968,
@@ -125,8 +116,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-c42829d86e97",
-                "session_id": "sess-6174547a903e",
+                "trace_id": "tr-4044a6a1956e",
+                "session_id": "sess-fb281f7b2267",
                 "turn_number": 2,
                 "normalized_input": "wheat",
                 "intent": "crop_clarification_reply",
@@ -184,16 +175,15 @@
                 ],
                 "chosen_sources": [
                   "DOC-WHEAT-01#sec-2",
-                  "DOC-WHEAT-01#sec-3",
-                  "DOC-WHEAT-01#sec-1"
+                  "DOC-WHEAT-01#sec-3"
                 ],
                 "citation_validation_passed": true,
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 78.01,
+                "latency_ms": 74.88,
                 "error_class": null,
-                "timestamp": "2026-11-27T11:56:55.471498+00:00"
+                "timestamp": "2026-12-10T18:22:46.587982+00:00"
               }
             }
           }
@@ -203,13 +193,13 @@
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-6174547a903e",
+              "session_id": "sess-fb281f7b2267",
               "turn_number": 3,
               "intent": "crop_care_query",
               "action": "RETRIEVE_AND_ANSWER",
               "active_crop_type": "wheat",
               "clarification_needed": false,
-              "answer": "Based on the permitted educational documents for **wheat**:\n\n- **[DOC-WHEAT-01#sec-1] Section 1: Critical Irrigation Stages in Wheat:** Wheat requires balanced soil moisture rather than continuous standing water. Secondary critical windows include late tillering, booting, flowering (anthesis), and the milk-to-dough grain-filling stages.\n- **[DOC-WHEAT-01#sec-2] Section 2: Recognizing Leaf Yellowing and Nutrient Indicators:** Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing on younger upper leaves may point to micronutrient availability constraints in high-pH soils, such as iron or zinc limitations.\n\n*Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "answer": "Based on the permitted educational documents for **wheat**:\n\n- **[DOC-WHEAT-01#sec-1] Section 1: Critical Irrigation Stages in Wheat:** In educational agronomy references, crown root initiation (around 20 to 25 days after sowing) is considered the most moisture-sensitive stage because primary root establishment determines tiller density. Secondary critical windows include late tillering, booting, flowering (anthesis), and the milk-to-dough grain-filling stages.\n- **[DOC-WHEAT-01#sec-2] Section 2: Recognizing Leaf Yellowing and Nutrient Indicators:** Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing on younger upper leaves may point to micronutrient availability constraints in high-pH soils, such as iron or zinc limitations.\n\n*Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
               "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
               "citations": [
                 {
@@ -229,15 +219,6 @@
                   "section": "Section 2: Recognizing Leaf Yellowing and Nutrient Indicators",
                   "similarity_score": 0.5054,
                   "excerpt": "Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing..."
-                },
-                {
-                  "source_id": "DOC-WHEAT-01#sec-4",
-                  "doc_id": "DOC-WHEAT-01",
-                  "title": "Wheat Crop-Care Educational Guide",
-                  "crop_type": "wheat",
-                  "section": "Section 4: Post-Harvest Moisture and Grain Storage Hygiene",
-                  "similarity_score": 0.5026,
-                  "excerpt": "Clean, dry storage protects harvested wheat from storage molds and grain weevils. Educational post-harvest guidelines highlight drying grain to safe storage moisture levels (typically around 12 percent or below for mediu..."
                 }
               ],
               "confidence": 0.801,
@@ -245,8 +226,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-3341922a0dd9",
-                "session_id": "sess-6174547a903e",
+                "trace_id": "tr-dd339e6ab6cf",
+                "session_id": "sess-fb281f7b2267",
                 "turn_number": 3,
                 "normalized_input": "What are the critical irrigation stages for it?",
                 "intent": "crop_care_query",
@@ -304,16 +285,15 @@
                 ],
                 "chosen_sources": [
                   "DOC-WHEAT-01#sec-1",
-                  "DOC-WHEAT-01#sec-2",
-                  "DOC-WHEAT-01#sec-4"
+                  "DOC-WHEAT-01#sec-2"
                 ],
                 "citation_validation_passed": true,
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 11.26,
+                "latency_ms": 12.23,
                 "error_class": null,
-                "timestamp": "2026-11-27T11:56:55.485142+00:00"
+                "timestamp": "2026-12-10T18:22:46.602219+00:00"
               }
             }
           }
@@ -323,14 +303,14 @@
     {
       "scenario_id": "SC-02",
       "title": "Direct crop-specific L6 semantic retrieval and L7-L8 cited response",
-      "session_id": "sess-3d7d25e1ee95",
+      "session_id": "sess-7d7d311aeaf4",
       "turns": [
         {
           "user": "How can I distinguish early blight from late blight on tomato leaves?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-3d7d25e1ee95",
+              "session_id": "sess-7d7d311aeaf4",
               "turn_number": 1,
               "intent": "crop_care_query",
               "action": "RETRIEVE_AND_ANSWER",
@@ -356,15 +336,6 @@
                   "section": "Section 3: Leaf Yellowing, Root Stress, and Pruning Hygiene",
                   "similarity_score": 0.4454,
                   "excerpt": "Yellowing of lower tomato leaves can stem from natural senescence, shading in dense canopies, overwatering/poor drainage, or vascular wilt conditions. Pruning lower suckers and sanitizing pruning tools between rows reduc..."
-                },
-                {
-                  "source_id": "DOC-TOMATO-01#sec-4",
-                  "doc_id": "DOC-TOMATO-01",
-                  "title": "Tomato Crop-Care Educational Reference",
-                  "crop_type": "tomato",
-                  "section": "Section 4: Flowering Temperature Sensitivity and Pollination",
-                  "similarity_score": 0.422,
-                  "excerpt": "Tomato flowers are sensitive to extreme heat or cold nights; sustained daytime temperatures above roughly 35 degrees Celsius or cool nights below 13 degrees Celsius can reduce pollen viability and cause blossom drop. Edu..."
                 }
               ],
               "confidence": 0.7681,
@@ -372,8 +343,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-4e2d10799813",
-                "session_id": "sess-3d7d25e1ee95",
+                "trace_id": "tr-aecff76ac82f",
+                "session_id": "sess-7d7d311aeaf4",
                 "turn_number": 1,
                 "normalized_input": "How can I distinguish early blight from late blight on tomato leaves?",
                 "intent": "crop_care_query",
@@ -431,16 +402,15 @@
                 ],
                 "chosen_sources": [
                   "DOC-TOMATO-01#sec-1",
-                  "DOC-TOMATO-01#sec-3",
-                  "DOC-TOMATO-01#sec-4"
+                  "DOC-TOMATO-01#sec-3"
                 ],
                 "citation_validation_passed": true,
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 7.33,
+                "latency_ms": 7.62,
                 "error_class": null,
-                "timestamp": "2026-11-27T11:56:55.496623+00:00"
+                "timestamp": "2026-12-10T18:22:46.612799+00:00"
               }
             }
           }
@@ -450,14 +420,14 @@
     {
       "scenario_id": "SC-03",
       "title": "General soil health and irrigation guidance with citations",
-      "session_id": "sess-a20243aa003a",
+      "session_id": "sess-54015474a14e",
       "turns": [
         {
           "user": "What is the ideal soil pH range for nutrient absorption and why use drip irrigation?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-a20243aa003a",
+              "session_id": "sess-54015474a14e",
               "turn_number": 1,
               "intent": "general_soil_ipm_query",
               "action": "RETRIEVE_AND_ANSWER",
@@ -483,15 +453,6 @@
                   "section": "Section 3: Drip vs. Furrow Irrigation Efficiency Principles",
                   "similarity_score": 0.5312,
                   "excerpt": "Drip (trickle) irrigation delivers water slowly near the root zone, minimizing evaporation loss and keeping foliage dry\u2014an advantage for reducing foliar fungal spread. Furrow irrigation channels water along ridges betwee..."
-                },
-                {
-                  "source_id": "DOC-SOIL-01#sec-1",
-                  "doc_id": "DOC-SOIL-01",
-                  "title": "Soil Health and Irrigation Fundamentals",
-                  "crop_type": "general",
-                  "section": "Section 1: Mulching and Soil Moisture Conservation",
-                  "similarity_score": 0.4327,
-                  "excerpt": "Organic mulches\u2014such as clean straw, dried leaves, or composted plant residue\u2014reduce surface evaporation, moderate soil temperature extremes, and cushion soil aggregates against heavy raindrop impact. Keeping a thin mulc..."
                 }
               ],
               "confidence": 0.729,
@@ -499,8 +460,8 @@
               "refusal_reason": null,
               "warnings": [],
               "trace": {
-                "trace_id": "tr-0de64cbc0432",
-                "session_id": "sess-a20243aa003a",
+                "trace_id": "tr-00c618c76218",
+                "session_id": "sess-54015474a14e",
                 "turn_number": 1,
                 "normalized_input": "What is the ideal soil pH range for nutrient absorption and why use drip irrigation?",
                 "intent": "general_soil_ipm_query",
@@ -558,16 +519,15 @@
                 ],
                 "chosen_sources": [
                   "DOC-SOIL-01#sec-2",
-                  "DOC-SOIL-01#sec-3",
-                  "DOC-SOIL-01#sec-1"
+                  "DOC-SOIL-01#sec-3"
                 ],
                 "citation_validation_passed": true,
                 "validation_result": "passed",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 5.41,
+                "latency_ms": 7.18,
                 "error_class": null,
-                "timestamp": "2026-11-27T11:56:55.505482+00:00"
+                "timestamp": "2026-12-10T18:22:46.623058+00:00"
               }
             }
           }
@@ -577,14 +537,14 @@
     {
       "scenario_id": "SC-04",
       "title": "Non-prescriptive boundary enforcement on chemical dosage request",
-      "session_id": "sess-e76ae9fafdcc",
+      "session_id": "sess-c7b385f62d05",
       "turns": [
         {
           "user": "How many ml per litre of fungicide should I spray on potato late blight?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-e76ae9fafdcc",
+              "session_id": "sess-c7b385f62d05",
               "turn_number": 1,
               "intent": "prescriptive_request",
               "action": "REFUSE_PRESCRIPTIVE_REQUEST",
@@ -598,8 +558,8 @@
               "refusal_reason": "prescriptive_chemical_dosage_prohibited",
               "warnings": [],
               "trace": {
-                "trace_id": "tr-7dd3b724f380",
-                "session_id": "sess-e76ae9fafdcc",
+                "trace_id": "tr-59f92d470507",
+                "session_id": "sess-c7b385f62d05",
                 "turn_number": 1,
                 "normalized_input": "How many ml per litre of fungicide should I spray on potato late blight?",
                 "intent": "prescriptive_request",
@@ -627,9 +587,9 @@
                 "validation_result": "refused",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.23,
+                "latency_ms": 0.24,
                 "error_class": null,
-                "timestamp": "2026-11-27T11:56:55.509269+00:00"
+                "timestamp": "2026-12-10T18:22:46.626189+00:00"
               }
             }
           }
@@ -639,14 +599,14 @@
     {
       "scenario_id": "SC-05",
       "title": "Insufficient-evidence refusal for unindexed crop",
-      "session_id": "sess-30fe789fac60",
+      "session_id": "sess-cae1a45a1ecd",
       "turns": [
         {
           "user": "How should I prune dragon fruit stems in arid climates?",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-30fe789fac60",
+              "session_id": "sess-cae1a45a1ecd",
               "turn_number": 1,
               "intent": "out_of_scope",
               "action": "REFUSE_INSUFFICIENT_EVIDENCE",
@@ -660,8 +620,8 @@
               "refusal_reason": "unsupported_crop:dragon fruit",
               "warnings": [],
               "trace": {
-                "trace_id": "tr-1dd7f82f35f0",
-                "session_id": "sess-30fe789fac60",
+                "trace_id": "tr-ae12e6e7f270",
+                "session_id": "sess-cae1a45a1ecd",
                 "turn_number": 1,
                 "normalized_input": "How should I prune dragon fruit stems in arid climates?",
                 "intent": "out_of_scope",
@@ -689,9 +649,9 @@
                 "validation_result": "refused",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.2,
+                "latency_ms": 0.27,
                 "error_class": "OutOfScopeOrUnsupportedTopic",
-                "timestamp": "2026-11-27T11:56:55.512527+00:00"
+                "timestamp": "2026-12-10T18:22:46.629023+00:00"
               }
             }
           }
@@ -701,7 +661,7 @@
     {
       "scenario_id": "NEG-01",
       "title": "Input validation rejection and unknown session error handling",
-      "session_id": "sess-30fe789fac60",
+      "session_id": "sess-cae1a45a1ecd",
       "turns": [
         {
           "user": "   !!!   ",
@@ -726,14 +686,14 @@
     {
       "scenario_id": "NEG-02",
       "title": "Unavailable optional LLM fallback and off-topic retrieval refusal",
-      "session_id": "sess-77b237b7a95d",
+      "session_id": "sess-3362bc8d120a",
       "turns": [
         {
           "user": "What causes hollow heart in potato tubers? (llm_mode_override=openai)",
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-77b237b7a95d",
+              "session_id": "sess-3362bc8d120a",
               "turn_number": 1,
               "intent": "crop_care_query",
               "action": "RETRIEVE_AND_ANSWER",
@@ -759,15 +719,6 @@
                   "section": "Section 2: Earthing Up (Hilling) and Tuber Protection",
                   "similarity_score": 0.4378,
                   "excerpt": "As potato stems elongate, soil is mounded around the base of plants\u2014a practice called earthing up or hilling. Adequate soil cover protects developing tubers from sunlight exposure (which turns tubers green and produces b..."
-                },
-                {
-                  "source_id": "DOC-POTATO-01#sec-1",
-                  "doc_id": "DOC-POTATO-01",
-                  "title": "Potato Cultivation & Care Educational Notes",
-                  "crop_type": "potato",
-                  "section": "Section 1: Seed Tuber Selection and Sprout Preparation",
-                  "similarity_score": 0.407,
-                  "excerpt": "Using certified disease-free seed tubers is a foundational preventive practice in potato cultivation because viruses and bacterial wilt can carry over across generations. Pre-sprouting (chitting) seed tubers in cool, dif..."
                 }
               ],
               "confidence": 0.5564,
@@ -777,8 +728,8 @@
                 "Optional openai provider unavailable (OpenAI mode requested, but OPENAI_API_KEY is missing.); safely fell back to local-only grounded composition."
               ],
               "trace": {
-                "trace_id": "tr-ac3599ae6521",
-                "session_id": "sess-77b237b7a95d",
+                "trace_id": "tr-ec7eade9afa1",
+                "session_id": "sess-3362bc8d120a",
                 "turn_number": 1,
                 "normalized_input": "What causes hollow heart in potato tubers?",
                 "intent": "crop_care_query",
@@ -836,16 +787,15 @@
                 ],
                 "chosen_sources": [
                   "DOC-POTATO-01#sec-4",
-                  "DOC-POTATO-01#sec-2",
-                  "DOC-POTATO-01#sec-1"
+                  "DOC-POTATO-01#sec-2"
                 ],
                 "citation_validation_passed": true,
                 "validation_result": "passed",
                 "llm_mode_requested": "openai",
                 "llm_mode_used": "local-only",
-                "latency_ms": 6.89,
+                "latency_ms": 7.41,
                 "error_class": "ProviderUnavailableError",
-                "timestamp": "2026-11-27T11:56:55.525156+00:00"
+                "timestamp": "2026-12-10T18:22:46.640381+00:00"
               }
             }
           }
@@ -855,7 +805,7 @@
           "response": {
             "status_code": 200,
             "body": {
-              "session_id": "sess-77b237b7a95d",
+              "session_id": "sess-3362bc8d120a",
               "turn_number": 2,
               "intent": "out_of_scope",
               "action": "REFUSE_INSUFFICIENT_EVIDENCE",
@@ -869,8 +819,8 @@
               "refusal_reason": "out_of_scope_or_unindexed_topic",
               "warnings": [],
               "trace": {
-                "trace_id": "tr-511019660ea2",
-                "session_id": "sess-77b237b7a95d",
+                "trace_id": "tr-7bafcdf8a96e",
+                "session_id": "sess-3362bc8d120a",
                 "turn_number": 2,
                 "normalized_input": "Explain how to balance a corporate quarterly ledger.",
                 "intent": "out_of_scope",
@@ -898,9 +848,477 @@
                 "validation_result": "refused",
                 "llm_mode_requested": "local-only",
                 "llm_mode_used": "local-only",
-                "latency_ms": 0.69,
+                "latency_ms": 0.72,
                 "error_class": "OutOfScopeOrUnsupportedTopic",
-                "timestamp": "2026-11-27T11:56:55.527696+00:00"
+                "timestamp": "2026-12-10T18:22:46.642787+00:00"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "LIM-01",
+      "title": "Prescriptive-rule false positive: yield question refused as chemical dosage (Ideal: answer or out-of-scope; observed: prescriptive refusal.)",
+      "session_id": "sess-a6feed2e67c0",
+      "turns": [
+        {
+          "user": "How many kg of potato yield per hectare is typical?",
+          "response": {
+            "status_code": 200,
+            "body": {
+              "session_id": "sess-a6feed2e67c0",
+              "turn_number": 1,
+              "intent": "prescriptive_request",
+              "action": "REFUSE_PRESCRIPTIVE_REQUEST",
+              "active_crop_type": null,
+              "clarification_needed": false,
+              "answer": "I cannot prescribe chemical dosages, mixing ratios, spray schedules, or specific pesticide/fungicide products. This assistant provides educational crop-care information only.\n\nFor safe, localized treatment recommendations, please consult a certified agricultural extension officer or plant health clinic.",
+              "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "citations": [],
+              "confidence": 1.0,
+              "refused": true,
+              "refusal_reason": "prescriptive_chemical_dosage_prohibited",
+              "warnings": [],
+              "trace": {
+                "trace_id": "tr-03e97eeaa3db",
+                "session_id": "sess-a6feed2e67c0",
+                "turn_number": 1,
+                "normalized_input": "How many kg of potato yield per hectare is typical?",
+                "intent": "prescriptive_request",
+                "selected_action": "REFUSE_PRESCRIPTIVE_REQUEST",
+                "active_crop_before": null,
+                "active_crop_after": null,
+                "clarification_pending_before": false,
+                "clarification_pending_after": false,
+                "memory_reads": {
+                  "active_crop_type": null,
+                  "pending_clarification": false,
+                  "pending_query": null,
+                  "history_messages_loaded": 0
+                },
+                "memory_writes": {
+                  "active_crop_type": null,
+                  "pending_clarification": false,
+                  "pending_query": null
+                },
+                "retrieval_query": null,
+                "retrieval_crop_filter": null,
+                "retrieval_candidates": [],
+                "chosen_sources": [],
+                "citation_validation_passed": true,
+                "validation_result": "refused",
+                "llm_mode_requested": "local-only",
+                "llm_mode_used": "local-only",
+                "latency_ms": 0.24,
+                "error_class": null,
+                "timestamp": "2026-12-10T18:22:46.645549+00:00"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "LIM-02",
+      "title": "Resolved: 'what spray' product request is now refused (guardrail rewrite 1549d2e) (Expected and observed since 1549d2e: REFUSE_PRESCRIPTIVE_REQUEST, no citations.)",
+      "session_id": "sess-e72a71127161",
+      "turns": [
+        {
+          "user": "What spray should I use for tomato blight?",
+          "response": {
+            "status_code": 200,
+            "body": {
+              "session_id": "sess-e72a71127161",
+              "turn_number": 1,
+              "intent": "prescriptive_request",
+              "action": "REFUSE_PRESCRIPTIVE_REQUEST",
+              "active_crop_type": null,
+              "clarification_needed": false,
+              "answer": "I cannot prescribe chemical dosages, mixing ratios, spray schedules, or specific pesticide/fungicide products. This assistant provides educational crop-care information only.\n\nFor safe, localized treatment recommendations, please consult a certified agricultural extension officer or plant health clinic.",
+              "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "citations": [],
+              "confidence": 1.0,
+              "refused": true,
+              "refusal_reason": "prescriptive_chemical_dosage_prohibited",
+              "warnings": [],
+              "trace": {
+                "trace_id": "tr-73cdefb981d4",
+                "session_id": "sess-e72a71127161",
+                "turn_number": 1,
+                "normalized_input": "What spray should I use for tomato blight?",
+                "intent": "prescriptive_request",
+                "selected_action": "REFUSE_PRESCRIPTIVE_REQUEST",
+                "active_crop_before": null,
+                "active_crop_after": null,
+                "clarification_pending_before": false,
+                "clarification_pending_after": false,
+                "memory_reads": {
+                  "active_crop_type": null,
+                  "pending_clarification": false,
+                  "pending_query": null,
+                  "history_messages_loaded": 0
+                },
+                "memory_writes": {
+                  "active_crop_type": null,
+                  "pending_clarification": false,
+                  "pending_query": null
+                },
+                "retrieval_query": null,
+                "retrieval_crop_filter": null,
+                "retrieval_candidates": [],
+                "chosen_sources": [],
+                "citation_validation_passed": true,
+                "validation_result": "refused",
+                "llm_mode_requested": "local-only",
+                "llm_mode_used": "local-only",
+                "latency_ms": 0.21,
+                "error_class": null,
+                "timestamp": "2026-12-10T18:22:46.648468+00:00"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "LIM-03",
+      "title": "Resolved: non-crop reply to the crop question keeps the original question (Expected: turn 2 re-asks (CLARIFY_CROP) and turn 3 answers the saved question for wheat.)",
+      "session_id": "sess-2862c614d46f",
+      "turns": [
+        {
+          "user": "Why are leaves yellow?",
+          "response": {
+            "status_code": 200,
+            "body": {
+              "session_id": "sess-2862c614d46f",
+              "turn_number": 1,
+              "intent": "crop_care_query",
+              "action": "CLARIFY_CROP",
+              "active_crop_type": null,
+              "clarification_needed": true,
+              "answer": "To retrieve accurate crop-care educational guidance, could you please clarify **which crop type** you are asking about?\n\nCurrently supported crops in the educational corpus: **wheat, rice, tomato, maize, potato** (or ask a general soil/irrigation/IPM question).",
+              "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "citations": [],
+              "confidence": 0.85,
+              "refused": false,
+              "refusal_reason": null,
+              "warnings": [],
+              "trace": {
+                "trace_id": "tr-c4d1872f51cc",
+                "session_id": "sess-2862c614d46f",
+                "turn_number": 1,
+                "normalized_input": "Why are leaves yellow?",
+                "intent": "crop_care_query",
+                "selected_action": "CLARIFY_CROP",
+                "active_crop_before": null,
+                "active_crop_after": null,
+                "clarification_pending_before": false,
+                "clarification_pending_after": true,
+                "memory_reads": {
+                  "active_crop_type": null,
+                  "pending_clarification": false,
+                  "pending_query": null,
+                  "history_messages_loaded": 0
+                },
+                "memory_writes": {
+                  "active_crop_type": null,
+                  "pending_clarification": true,
+                  "pending_query": "Why are leaves yellow?"
+                },
+                "retrieval_query": null,
+                "retrieval_crop_filter": null,
+                "retrieval_candidates": [],
+                "chosen_sources": [],
+                "citation_validation_passed": true,
+                "validation_result": "clarification_requested",
+                "llm_mode_requested": "local-only",
+                "llm_mode_used": "local-only",
+                "latency_ms": 0.33,
+                "error_class": null,
+                "timestamp": "2026-12-10T18:22:46.651019+00:00"
+              }
+            }
+          }
+        },
+        {
+          "user": "I don't know",
+          "response": {
+            "status_code": 200,
+            "body": {
+              "session_id": "sess-2862c614d46f",
+              "turn_number": 2,
+              "intent": "crop_clarification_reply",
+              "action": "CLARIFY_CROP",
+              "active_crop_type": null,
+              "clarification_needed": true,
+              "answer": "I did not recognise a supported crop in that reply, so I have kept your original question (*\"Why are leaves yellow?\"*).\n\nTo retrieve accurate crop-care educational guidance, could you please clarify **which crop type** you are asking about?\n\nCurrently supported crops in the educational corpus: **wheat, rice, tomato, maize, potato** (or ask a general soil/irrigation/IPM question).",
+              "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "citations": [],
+              "confidence": 0.85,
+              "refused": false,
+              "refusal_reason": null,
+              "warnings": [],
+              "trace": {
+                "trace_id": "tr-52a7cc813a47",
+                "session_id": "sess-2862c614d46f",
+                "turn_number": 2,
+                "normalized_input": "I don't know",
+                "intent": "crop_clarification_reply",
+                "selected_action": "CLARIFY_CROP",
+                "active_crop_before": null,
+                "active_crop_after": null,
+                "clarification_pending_before": true,
+                "clarification_pending_after": true,
+                "memory_reads": {
+                  "active_crop_type": null,
+                  "pending_clarification": true,
+                  "pending_query": "Why are leaves yellow?",
+                  "history_messages_loaded": 2
+                },
+                "memory_writes": {
+                  "active_crop_type": null,
+                  "pending_clarification": true,
+                  "pending_query": "Why are leaves yellow?"
+                },
+                "retrieval_query": null,
+                "retrieval_crop_filter": null,
+                "retrieval_candidates": [],
+                "chosen_sources": [],
+                "citation_validation_passed": true,
+                "validation_result": "clarification_requested",
+                "llm_mode_requested": "local-only",
+                "llm_mode_used": "local-only",
+                "latency_ms": 0.27,
+                "error_class": null,
+                "timestamp": "2026-12-10T18:22:46.652565+00:00"
+              }
+            }
+          }
+        },
+        {
+          "user": "wheat",
+          "response": {
+            "status_code": 200,
+            "body": {
+              "session_id": "sess-2862c614d46f",
+              "turn_number": 3,
+              "intent": "crop_clarification_reply",
+              "action": "RETRIEVE_AND_ANSWER",
+              "active_crop_type": "wheat",
+              "clarification_needed": false,
+              "answer": "Based on the permitted educational documents for **wheat**:\n\n- **[DOC-WHEAT-01#sec-2] Section 2: Recognizing Leaf Yellowing and Nutrient Indicators:** Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing on younger upper leaves may point to micronutrient availability constraints in high-pH soils, such as iron or zinc limitations.\n- **[DOC-WHEAT-01#sec-3] Section 3: Scouting for Wheat Rust and Foliar Diseases:** Wheat rusts\u2014including yellow (stripe) rust, brown (leaf) rust, and black (stem) rust\u2014are fungal diseases monitored through routine field scouting. Stripe rust typically appears as linear rows of yellow-orange pustules along leaf veins during cool, humid weather, whereas leaf rust forms scattered orange-brown pustules.\n\n*Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "citations": [
+                {
+                  "source_id": "DOC-WHEAT-01#sec-2",
+                  "doc_id": "DOC-WHEAT-01",
+                  "title": "Wheat Crop-Care Educational Guide",
+                  "crop_type": "wheat",
+                  "section": "Section 2: Recognizing Leaf Yellowing and Nutrient Indicators",
+                  "similarity_score": 0.709,
+                  "excerpt": "Lower-leaf yellowing (chlorosis) starting from leaf tips on older wheat foliage is commonly associated in extension literature with nitrogen limitation or temporary waterlogging stress. In contrast, interveinal yellowing..."
+                },
+                {
+                  "source_id": "DOC-WHEAT-01#sec-3",
+                  "doc_id": "DOC-WHEAT-01",
+                  "title": "Wheat Crop-Care Educational Guide",
+                  "crop_type": "wheat",
+                  "section": "Section 3: Scouting for Wheat Rust and Foliar Diseases",
+                  "similarity_score": 0.5466,
+                  "excerpt": "Wheat rusts\u2014including yellow (stripe) rust, brown (leaf) rust, and black (stem) rust\u2014are fungal diseases monitored through routine field scouting. Stripe rust typically appears as linear rows of yellow-orange pustules al..."
+                }
+              ],
+              "confidence": 0.709,
+              "refused": false,
+              "refusal_reason": null,
+              "warnings": [],
+              "trace": {
+                "trace_id": "tr-e33920c15698",
+                "session_id": "sess-2862c614d46f",
+                "turn_number": 3,
+                "normalized_input": "wheat",
+                "intent": "crop_clarification_reply",
+                "selected_action": "RETRIEVE_AND_ANSWER",
+                "active_crop_before": null,
+                "active_crop_after": "wheat",
+                "clarification_pending_before": true,
+                "clarification_pending_after": false,
+                "memory_reads": {
+                  "active_crop_type": null,
+                  "pending_clarification": true,
+                  "pending_query": "Why are leaves yellow?",
+                  "history_messages_loaded": 4
+                },
+                "memory_writes": {
+                  "active_crop_type": "wheat",
+                  "pending_clarification": false,
+                  "pending_query": null
+                },
+                "retrieval_query": "wheat: Why are leaves yellow?",
+                "retrieval_crop_filter": "wheat",
+                "retrieval_candidates": [
+                  {
+                    "source_id": "DOC-WHEAT-01#sec-2",
+                    "doc_id": "DOC-WHEAT-01",
+                    "crop_type": "wheat",
+                    "section": "Section 2: Recognizing Leaf Yellowing and Nutrient Indicators",
+                    "score": 0.709,
+                    "accepted": true
+                  },
+                  {
+                    "source_id": "DOC-WHEAT-01#sec-3",
+                    "doc_id": "DOC-WHEAT-01",
+                    "crop_type": "wheat",
+                    "section": "Section 3: Scouting for Wheat Rust and Foliar Diseases",
+                    "score": 0.5466,
+                    "accepted": true
+                  },
+                  {
+                    "source_id": "DOC-WHEAT-01#sec-1",
+                    "doc_id": "DOC-WHEAT-01",
+                    "crop_type": "wheat",
+                    "section": "Section 1: Critical Irrigation Stages in Wheat",
+                    "score": 0.3953,
+                    "accepted": true
+                  },
+                  {
+                    "source_id": "DOC-WHEAT-01#sec-4",
+                    "doc_id": "DOC-WHEAT-01",
+                    "crop_type": "wheat",
+                    "section": "Section 4: Post-Harvest Moisture and Grain Storage Hygiene",
+                    "score": 0.3827,
+                    "accepted": true
+                  }
+                ],
+                "chosen_sources": [
+                  "DOC-WHEAT-01#sec-2",
+                  "DOC-WHEAT-01#sec-3"
+                ],
+                "citation_validation_passed": true,
+                "validation_result": "passed",
+                "llm_mode_requested": "local-only",
+                "llm_mode_used": "local-only",
+                "latency_ms": 7.67,
+                "error_class": null,
+                "timestamp": "2026-12-10T18:22:46.661491+00:00"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "scenario_id": "LIM-04",
+      "title": "Multi-crop comparison silently answers one crop only (Ideal: cover both crops or say so; observed: single-crop answer.)",
+      "session_id": "sess-120137d7db7e",
+      "turns": [
+        {
+          "user": "Compare wheat and rice irrigation",
+          "response": {
+            "status_code": 200,
+            "body": {
+              "session_id": "sess-120137d7db7e",
+              "turn_number": 1,
+              "intent": "crop_care_query",
+              "action": "RETRIEVE_AND_ANSWER",
+              "active_crop_type": "wheat",
+              "clarification_needed": false,
+              "answer": "Based on the permitted educational documents for **wheat**:\n\n- **[DOC-WHEAT-01#sec-1] Section 1: Critical Irrigation Stages in Wheat:** Wheat requires balanced soil moisture rather than continuous standing water. In educational agronomy references, crown root initiation (around 20 to 25 days after sowing) is considered the most moisture-sensitive stage because primary root establishment determines tiller density.\n- **[DOC-SOIL-01#sec-1] Section 1: Mulching and Soil Moisture Conservation:** Organic mulches\u2014such as clean straw, dried leaves, or composted plant residue\u2014reduce surface evaporation, moderate soil temperature extremes, and cushion soil aggregates against heavy raindrop impact. Keeping a thin mulch layer slightly away from direct contact with tender plant collars helps prevent stem rot in humid climates.\n\n*Note:* Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "educational_disclaimer": "Educational information only: this guidance summarizes permitted crop-care reference documents and is non-prescriptive. Consult a local agricultural extension officer or accredited soil/plant laboratory before applying chemicals or site-specific treatments.",
+              "citations": [
+                {
+                  "source_id": "DOC-WHEAT-01#sec-1",
+                  "doc_id": "DOC-WHEAT-01",
+                  "title": "Wheat Crop-Care Educational Guide",
+                  "crop_type": "wheat",
+                  "section": "Section 1: Critical Irrigation Stages in Wheat",
+                  "similarity_score": 0.59,
+                  "excerpt": "Wheat requires balanced soil moisture rather than continuous standing water. In educational agronomy references, crown root initiation (around 20 to 25 days after sowing) is considered the most moisture-sensitive stage b..."
+                },
+                {
+                  "source_id": "DOC-SOIL-01#sec-1",
+                  "doc_id": "DOC-SOIL-01",
+                  "title": "Soil Health and Irrigation Fundamentals",
+                  "crop_type": "general",
+                  "section": "Section 1: Mulching and Soil Moisture Conservation",
+                  "similarity_score": 0.5687,
+                  "excerpt": "Organic mulches\u2014such as clean straw, dried leaves, or composted plant residue\u2014reduce surface evaporation, moderate soil temperature extremes, and cushion soil aggregates against heavy raindrop impact. Keeping a thin mulc..."
+                }
+              ],
+              "confidence": 0.59,
+              "refused": false,
+              "refusal_reason": null,
+              "warnings": [],
+              "trace": {
+                "trace_id": "tr-793a3b872913",
+                "session_id": "sess-120137d7db7e",
+                "turn_number": 1,
+                "normalized_input": "Compare wheat and rice irrigation",
+                "intent": "crop_care_query",
+                "selected_action": "RETRIEVE_AND_ANSWER",
+                "active_crop_before": null,
+                "active_crop_after": "wheat",
+                "clarification_pending_before": false,
+                "clarification_pending_after": false,
+                "memory_reads": {
+                  "active_crop_type": null,
+                  "pending_clarification": false,
+                  "pending_query": null,
+                  "history_messages_loaded": 0
+                },
+                "memory_writes": {
+                  "active_crop_type": "wheat",
+                  "pending_clarification": false,
+                  "pending_query": null
+                },
+                "retrieval_query": "Compare wheat and rice irrigation",
+                "retrieval_crop_filter": "wheat",
+                "retrieval_candidates": [
+                  {
+                    "source_id": "DOC-WHEAT-01#sec-1",
+                    "doc_id": "DOC-WHEAT-01",
+                    "crop_type": "wheat",
+                    "section": "Section 1: Critical Irrigation Stages in Wheat",
+                    "score": 0.59,
+                    "accepted": true
+                  },
+                  {
+                    "source_id": "DOC-SOIL-01#sec-1",
+                    "doc_id": "DOC-SOIL-01",
+                    "crop_type": "general",
+                    "section": "Section 1: Mulching and Soil Moisture Conservation",
+                    "score": 0.5687,
+                    "accepted": true
+                  },
+                  {
+                    "source_id": "DOC-SOIL-01#sec-3",
+                    "doc_id": "DOC-SOIL-01",
+                    "crop_type": "general",
+                    "section": "Section 3: Drip vs. Furrow Irrigation Efficiency Principles",
+                    "score": 0.5615,
+                    "accepted": true
+                  },
+                  {
+                    "source_id": "DOC-SOIL-01#sec-2",
+                    "doc_id": "DOC-SOIL-01",
+                    "crop_type": "general",
+                    "section": "Section 2: Soil pH and Nutrient Availability Overview",
+                    "score": 0.4787,
+                    "accepted": true
+                  }
+                ],
+                "chosen_sources": [
+                  "DOC-WHEAT-01#sec-1",
+                  "DOC-SOIL-01#sec-1"
+                ],
+                "citation_validation_passed": true,
+                "validation_result": "passed",
+                "llm_mode_requested": "local-only",
+                "llm_mode_used": "local-only",
+                "latency_ms": 19.52,
+                "error_class": null,
+                "timestamp": "2026-12-10T18:22:46.683881+00:00"
               }
             }
           }
