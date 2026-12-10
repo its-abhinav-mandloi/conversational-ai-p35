@@ -29,5 +29,5 @@ We declare that the identified contributions are accurate, code and evaluation e
 |---|---|---|---|---|
 | Ravi | `2025aa05029` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
 | Pritish | `2025aa05686` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
-| Siddarth | `2025aa05446` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Siddarth | `2025aa05446` | `repository.py`, `scripts/run_scenarios.py`, `tests/test_repository.py`, retry tests and the retry wrapper in `orchestrator.py` (AI-assisted) | `f4582df`, PR #1 | `[TEAM-TO-FILL]` |
 | Abhinav | `2025aa05473` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
