@@ -35,7 +35,8 @@ A context-aware, local-first FastAPI conversational assistant that retrieves edu
 ├── data/raw/                # 6 synthetic educational markdown guides (CC0-1.0)
 ├── scripts/
 │   ├── initialise_data.py   # Deterministic SQLite + Chroma initialization
-│   └── run_scenarios.py     # Executes SC-01..SC-05 and NEG-01..NEG-02
+│   ├── run_scenarios.py     # Executes SC-01..SC-05, NEG-01..NEG-02 and LIM-01..LIM-04
+│   └── probe_guardrails.py  # 12 guardrail probes through the API (evidence/guardrail_probes/)
 ├── tests/                   # Deterministic pytest suite (82 tests)
 ├── evidence/                # Real generated transcripts & pytest logs
 ├── docs/                    # Scope, architecture, use cases, tech choices, provenance, AI disclosure
