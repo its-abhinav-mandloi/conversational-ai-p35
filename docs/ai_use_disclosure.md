@@ -33,7 +33,7 @@ The brief requires every member to submit an individual AI-use declaration.
 
 | Member | BITS ID | AI tools used personally and for what | Parts generated or adapted | What I changed, tested and verified | Signature / date |
 |---|---|---|---|---|---|
-| Ravi | `2025aa05029` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Ravi | `2025aa05029` | OpenAI Codex: repository review, API/configuration fixes, regression tests and documentation drafts | Settings override handling, application startup, test client lifecycle, API/configuration tests and contribution notes | Assisted verification: 34 tests passed; Ruff passed. Personal verification: [TEAM-TO-FILL]. | [TEAM-TO-FILL] |
 | Pritish | `2025aa05686` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
 | Siddarth | `2025aa05446` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
 | Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering) | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |

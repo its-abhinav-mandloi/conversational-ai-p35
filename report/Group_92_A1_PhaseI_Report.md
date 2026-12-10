@@ -468,16 +468,21 @@ tests/test_state_continuity.py::test_bounded_message_history_and_trace_persisten
 
 # 8. Contribution Matrix, Commit References and Video Timestamps
 
+The API/configuration changes fix ignored Python settings overrides and defer
+database/model initialization until application startup. Assisted verification
+on 10 December 2026 passed all 34 tests and Ruff checks. The execution log is
+`evidence/test-results/ravi_api_config_pytest.txt`.
+
 > Only the team can fill the commit IDs, challenges and timestamps. Do not submit with `[TEAM-TO-FILL]` markers.
 
 | Member | BITS ID | Assigned Component & Files/Functions | Assigned Tests | Cross-Module Review Target | Real Student Commit ID(s) | Technical Challenge Resolved | Video Timestamp |
 |---|---|---|---|---|---|---|---|
-| **Ravi** | `2025aa05029` | **API Layer & Configuration** (`src/agri_navigator/api.py`, `config.py`, `schemas.py`: `create_app`, `/health`, `/sessions`, `/chat`, Pydantic contracts) | `tests/test_api.py` (`test_health_and_docs_endpoints`, `test_session_lifecycle_chat_and_traces`) | Review `orchestrator.py` & `repository.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
+| **Ravi** | `2025aa05029` | **API Layer & Configuration** (`src/agri_navigator/api.py`, `config.py`, `schemas.py`: `create_app`, `/health`, `/sessions`, `/chat`, Pydantic contracts) | `tests/test_api.py`, `tests/test_config.py` (startup, settings overrides, invalid requests and state preservation) | Review `orchestrator.py` & `repository.py` | `a85d672` | Fixed ignored Python settings overrides and moved storage/model initialization to application startup. | `[mm:ss–mm:ss]` |
 | **Pritish** | `2025aa05686` | **Orchestrator & Safety Guardrails** (`src/agri_navigator/orchestrator.py`, `domain_data.py`: `normalize_user_input`, `AgriNavigatorOrchestrator.handle_turn`, prescriptive/out-of-scope rules) | `tests/test_orchestrator.py`, `tests/test_negative_cases.py` | Review `retrieval.py` & `grounded_answer.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
 | **Siddarth** | `2025aa05446` | **SQLite State Continuity & Scripts** (`src/agri_navigator/repository.py`, `scripts/run_scenarios.py`: `SQLiteRepository`, `record_turn`, `get_traces`) | `tests/test_state_continuity.py` (`test_clarification_flow_preserves_pending_query_and_resolves_on_crop_reply`) | Review `api.py` & `domain_data.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
 | **Abhinav** | `2025aa05473` | **L6 Semantic Retrieval & L7–L8 Grounded RAG** (`src/agri_navigator/retrieval.py`, `grounded_answer.py`, `scripts/initialise_data.py`, `data/raw/*.md`) | `tests/test_retrieval_and_rag.py` (`test_semantic_retrieval_returns_relevant_section_with_crop_filter`, `test_citation_validator_rejects_missing_or_hallucinated_citations`) | Review `orchestrator.py` & `tests/test_negative_cases.py` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[mm:ss–mm:ss]` |
 
-**Repository commits at the time of writing (all under one Git identity):**
+**Initial shared implementation commits (Abhinav’s Git identity):**
 
 | Commit | Message |
 |---|---|
@@ -488,9 +493,14 @@ tests/test_state_continuity.py::test_bounded_message_history_and_trace_persisten
 | `e298019` | test,evidence: refresh Phase I verification artifacts |
 | `a56cc6c` | docs,report: add Phase I report PDF, rendered diagrams, AI-use disclosure and contribution note |
 
-These were generated with AI assistants and committed by Abhinav Mandloi (see Section 10); a later commit adds the live-run screenshots, re-run evidence, the PDF build script and the submission checklist. Each member's own review and adaptation commits are to be listed in the matrix above.
+These were generated with AI assistants and committed by Abhinav Mandloi (see Section 10); a later commit adds the live-run screenshots, re-run evidence, the PDF build script and the submission checklist. Ravi's API/configuration changes are recorded in commit `a85d672` (`feat: fixed settings overrides, api startup and added regression tests`), as listed in the contribution matrix.
 
 # 9. Reproduction Instructions, URLs and References
+
+The final LMS submission must be one ZIP containing this report as a PDF, source
+code, synthetic source data, setup files, screenshots, transcripts, test results,
+contribution declarations and the repository and Microsoft Stream links. The
+coordinator must check the extracted package and link access before uploading.
 
 - **GitHub:** `https://github.com/its-abhinav-mandloi/conversational-ai-p35` (tag `assignment-1`)
 - **Microsoft Stream:** **[TEAM-TO-FILL]** (see `STREAM_LINK.txt`)
@@ -543,7 +553,7 @@ The brief requires every member to submit an individual AI-use declaration.
 
 | Member | BITS ID | AI tools used personally and for what | Parts generated or adapted | What I changed, tested and verified | Signature / date |
 |---|---|---|---|---|---|
-| Ravi | `2025aa05029` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
+| Ravi | `2025aa05029` | OpenAI Codex: repository review, API/configuration fixes, regression tests and documentation drafts | Settings override handling, application startup, test client lifecycle, API/configuration tests and contribution notes | Assisted verification: 34 tests passed; Ruff passed. Personal verification: [TEAM-TO-FILL]. | [TEAM-TO-FILL] |
 | Pritish | `2025aa05686` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
 | Siddarth | `2025aa05446` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
 | Abhinav | `2025aa05473` | Google Antigravity (implementation agent, prompt above); Claude (submission audit, report assembly from repository evidence, diagram rendering) | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` | `[TEAM-TO-FILL]` |
