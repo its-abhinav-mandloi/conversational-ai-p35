@@ -1,4 +1,4 @@
-# Team Contribution & Ownership Matrix — Group 92 (P35)
+# Team contributions — Group 92 (P35)
 
 > **Integrity Note:** The first five repository commits (`5a4e6bd`, `b9781ee`, `203b368`, `6d4435a`, `e298019`) contain code, tests, docs and evidence generated with an AI coding assistant (Google Antigravity, see `docs/ai_use_disclosure.md`) and were committed by Abhinav Mandloi under his own Git identity. They are bootstrap commits and are **not** claimed as any individual member's contribution. Each member must review, adapt or extend, test and commit their assigned component under their own Git identity, record a cross-module review, and demonstrate it in the Microsoft Stream recording before submission.
 
@@ -9,11 +9,11 @@
 
 Full steps (including the fork-and-PR route) are in [README §9](README.md#9-giving-group-members-commit-access); everything still open is in [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md).
 
-## Group Members & Project Number Basis
+## Group and project number
 - **Group ID:** Group_92
-- **Allotted Topic:** P35 — *Agricultural Knowledge Navigator* (`(5029 + 5686 + 5446 + 5473) mod 50 + 1 = 35`)
+- **Allotted project:** P35 — *Agricultural Knowledge Navigator* (`(5029 + 5686 + 5446 + 5473) mod 50 + 1 = 35`)
 
-## Editable Four-Member Assignment Matrix
+## Who did what
 
 | Member | BITS ID | Assigned Component & Files/Functions | Assigned Tests | Cross-Module Review Target | Real Student Commit ID(s) | Technical Challenge Resolved | Video Timestamp |
 |---|---|---|---|---|---|---|---|

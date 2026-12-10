@@ -25,76 +25,75 @@ subtitle: "P35: Agricultural Knowledge Navigator"
 
 # 2. Abstract and Objective
 
-The Agricultural Knowledge Navigator is a local-first, context-aware conversational assistant built with Python, FastAPI, SQLite, sentence-transformers (`all-MiniLM-L6-v2`) and ChromaDB. It answers crop-care educational questions strictly from a vetted synthetic corpus (wheat, rice, tomato, maize, potato, plus general soil, irrigation and IPM guidance). When a question does not name a crop, it asks which crop is meant and keeps the original question in session state, so the next turn can answer it. Answers cite the retrieved document sections inline (`[DOC-ID#sec-N]`), every citation is verified after generation, and the system refuses prescriptive chemical-dosage requests and questions the corpus does not cover.
+The Agricultural Knowledge Navigator is a chatbot for crop-care questions. It is built with Python, FastAPI, SQLite, sentence-transformers (`all-MiniLM-L6-v2`) and ChromaDB, and it runs locally. It answers only from a small synthetic set of educational documents: wheat, rice, tomato, maize and potato, plus one document on soil, irrigation and IPM. If a question does not name a crop, the bot asks which crop, keeps the question in the session, and answers it once the user replies. Answers cite the document sections they use (`[DOC-ID#sec-N]`), and the citations are checked before the answer is returned. The bot refuses chemical-dosage requests and questions the documents do not cover.
 
-**Objective:** demonstrate a working L1–L3 conversation workflow plus two evidenced L4–L8 capabilities, **L6 semantic retrieval** and **L7–L8 grounded RAG**, evaluated on five realistic scenarios and two negative/edge scenarios.
+**Objective:** show a working L1–L3 conversation workflow and two L4–L8 capabilities, **L6 semantic retrieval** and **L7–L8 grounded RAG**, tested on five scenarios and two negative/edge scenarios.
 
 # 3. Problem Statement, Scope, L1–L8 Mapping, Requirements and Use Cases
 
 
 ## 3.1 Exact Appendix-A Assignment
-- **Project Number & Title:** P35 — *Agricultural Knowledge Navigator*
-- **Appendix-A Problem Statement:** Retrieve from permitted crop-care educational documents, ask clarification about crop type and give cited, non-prescriptive information. (`L6`, `L7–L8`)
-- **Suggested Stack:** Python, Chroma, LLM (with offline `local-only` deterministic grounded composition)
-- **Syllabus Scope:**
-  - **Core Workflow (L1–L3):** Input normalization & validation, explicit goal/action decision loop, controlled structured response schema, multi-turn conversation state read/update (crop-type clarification continuity), structured JSON turn tracing, and error handling.
-  - **Selected Capability 1 — L6 (Semantic Retrieval):** Deterministic chunking and indexing of permitted crop-care educational documents using local `sentence-transformers` embeddings (`all-MiniLM-L6-v2`) and a persistent local `Chroma` vector store, with top-$k$ retrieval, crop-type metadata filtering, similarity thresholding, and stable source IDs.
-  - **Selected Capability 2 — L7–L8 (Grounded RAG):** Evidence-only answer composition with inline section/document citations (`[DOC-ID § Section]`), non-prescriptive educational framing, post-generation citation validation, and explicit refusal when retrieved evidence is absent or below the similarity threshold.
+- **Title:** P35 — *Agricultural Knowledge Navigator*
+- **Task from Appendix A:** "Retrieve from permitted crop-care educational documents, ask clarification about crop type and give cited, non-prescriptive information." (`L6`, `L7–L8`)
+- **Suggested stack:** Python, Chroma, LLM. By default we write answers locally (`local-only` mode), so no LLM API key is needed.
+- **What we built:**
+  - **Core workflow (L1–L3):** input checks, one action chosen per turn from a fixed set, a typed response, session state that is read and updated every turn (so a question can wait for the crop to be named), a JSON trace for every turn, and error handling.
+  - **Capability 1 — L6 semantic retrieval:** the documents are split into sections, embedded locally with `sentence-transformers` (`all-MiniLM-L6-v2`) and stored in Chroma on disk. A search returns the top 4 sections, filtered by crop, and keeps only those with similarity of at least 0.32. Each section has a fixed ID such as `DOC-WHEAT-01#sec-2`.
+  - **Capability 2 — L7–L8 grounded RAG:** answers use only the retrieved sections and cite them inline as `[DOC-ID#sec-N]`. The citations are checked after the answer is written, every answer says it is educational and not a prescription, and the bot refuses when no section passes the threshold.
 
 ## 3.2 Target Users & Problem Statement
-- **Target Users:** Agricultural students, extension trainees, smallholder growers seeking general educational crop-care concepts, and instructors/evaluators exploring grounded agricultural Q&A.
-- **Problem:** General agricultural queries (e.g., *"Why are my leaves turning yellow?"* or *"How should irrigation be managed during flowering?"*) are often underspecified without knowing the crop type, and free-form chatbots risk hallucinating chemical dosages or unverified advice. A conversational interface can clarify missing crop context across turns, semantically search a vetted educational corpus, and return concise, cited, non-prescriptive explanations—or explicitly refuse when the corpus does not cover the topic.
-- **Why Conversational Interface:** Multi-turn dialogue naturally supports incremental clarification (asking for the missing crop type while preserving the user's original symptom/question) and follow-up questions on the same crop without forcing users to repeat context or construct rigid search queries.
+- **Users:** agriculture students, extension trainees, small farmers who want general crop-care information, and instructors or evaluators testing grounded Q&A.
+- **Problem:** a question such as *"Why are my leaves turning yellow?"* or *"How should irrigation be managed during flowering?"* can't be answered well without knowing the crop. A free-form chatbot may also make up chemical doses or advice that no source supports. Our assistant asks for the crop when it is missing, searches a fixed set of educational documents, and gives a short answer with citations and no treatment instructions. If the documents don't cover the question, it says so.
+- **Why a conversation:** the user can name the crop in the next message without typing the question again, and can ask follow-up questions about the same crop.
 
 ## 3.3 In-Scope vs. Out-of-Scope (Exclusions)
 #### In Scope (Phase I)
-- Permitted synthetic/educational crop-care corpus covering five representative crops (`wheat`, `rice`, `tomato`, `maize`, `potato`) plus general `soil_irrigation` principles.
-- Multi-turn crop-type clarification and active crop context tracking in SQLite per `session_id`.
-- Semantic retrieval via Chroma + `sentence-transformers` with score thresholding and metadata filtering.
-- Grounded, cited, non-prescriptive educational responses in `local-only` mode (and optional `openai` / `ollama` modes when configured, with citation verification).
-- Refusal responses for unsupported crops, off-topic requests, prescriptive pesticide/chemical dosage requests, or low-similarity retrieval hits.
+- A synthetic educational corpus for five crops (`wheat`, `rice`, `tomato`, `maize`, `potato`) plus one general document on soil, irrigation and IPM.
+- Asking for the crop, and remembering the active crop for each `session_id` in SQLite.
+- Semantic search with Chroma and `sentence-transformers`, with a score threshold and a crop filter.
+- Cited, non-prescriptive answers in `local-only` mode. The `openai` and `ollama` modes are optional, and their answers go through the same citation check.
+- Refusals for unsupported crops, off-topic questions, requests for pesticide or chemical doses, and weak search matches.
 
-#### Explicit Exclusions (Out of Scope / Phase II)
-- **No Phase-II (L9–L16) features:** No autonomous multi-agent planning, live weather/soil sensor APIs, real-time regional extension escalation workflows, automated evaluation dashboards, or external ticket/booking actions.
-- **No prescriptive advice:** The system does not prescribe chemical pesticide/fungicide/fertilizer brand names, exact chemical mixing dosages, legal compliance determinations, or financial/market decisions.
-- **No unverified external web retrieval:** Answers are strictly bounded to the indexed documents in `data/raw/`.
+#### Out of Scope
+- **Phase II (L9–L16) features:** no multi-agent planning, live weather or soil-sensor data, escalation to extension officers, evaluation dashboards, or ticket and booking actions.
+- **Prescriptive advice:** no pesticide, fungicide or fertilizer product names, chemical doses or mixing ratios, legal or compliance decisions, or financial and market advice.
+- **Web search:** answers come only from the documents in `data/raw/`.
 
 ## 3.4 Measurable Success Criteria
-1. **Clarification Accuracy:** Queries missing `crop_type` (e.g., *"yellowing lower leaves"*) trigger `CLARIFY_CROP`, store `pending_query` in SQLite, and seamlessly resolve on the user's crop reply in the next turn (`RETRIEVE_AND_ANSWER`).
-2. **Retrieval Grounding & Citation Integrity:** Every grounded answer cites at least one verified `source_id` + `section` present in the top-$k$ retrieved chunks with cosine similarity $\ge 0.32$, and `citation_validation.passed == True`.
-3. **Refusal Discipline:** Queries about unindexed topics/crops (e.g., *"dragon fruit pruning in arid zones"* or *"quantum computing"*) or prescriptive chemical dosages return a structured refusal (`REFUSE_INSUFFICIENT_EVIDENCE` or `REFUSE_PRESCRIPTIVE_REQUEST`) with zero fabricated citations.
-4. **Offline Reproducibility:** The full FastAPI server, scenario runner (`scripts/run_scenarios.py`), and `pytest` suite pass 100% in `AGRI_LLM_MODE=local-only` with no API keys required.
+1. **Asking for the crop:** a question with no crop (e.g. *"yellowing lower leaves"*) gets `CLARIFY_CROP`, and the question is saved in SQLite as `pending_query`. When the user replies with a crop, the next turn answers the saved question (`RETRIEVE_AND_ANSWER`).
+2. **Citations:** every answer cites at least one section from the search results with cosine similarity of at least 0.32, and the trace shows `citation_validation_passed: true`.
+3. **Refusals:** questions about crops or topics the documents don't cover (e.g. *"dragon fruit pruning in arid zones"*, *"quantum computing"*) and requests for chemical doses get a refusal (`REFUSE_INSUFFICIENT_EVIDENCE` or `REFUSE_PRESCRIPTIVE_REQUEST`) with no citations.
+4. **Runs without API keys:** the server, the scenario runner (`scripts/run_scenarios.py`) and the whole pytest suite pass in `AGRI_LLM_MODE=local-only`. The MiniLM model has to be downloaded once.
 
 ## 3.5 Phase-II Enhancement Idea (Plan Only — Not Implemented in Phase I)
-- **Localized Information Retrieval and Expert Referral:** Extend the corpus with region/agro-climatic zone metadata, add multi-step regional verification and soil-health context checklists, and integrate a human-in-the-loop agricultural extension officer referral workflow with automated RAG faithfulness scoring (L9–L16).
+- **Region-aware answers and expert referral:** tag the documents by region and agro-climatic zone, ask for the user's region and soil conditions before answering, pass difficult cases to a human extension officer, and score how faithful each answer is to its sources automatically (L9–L16).
 
 
 ## 3.6 L1–L8 Lesson Mapping
 
 | Lesson(s) | How P35 applies it | Where in code |
 |---|---|---|
-| L1–L3 Conversation workflow, controlled output, architecture | Input normalization/validation, explicit goal/action loop (`CLARIFY_CROP`, `RETRIEVE_AND_ANSWER`, `REFUSE_PRESCRIPTIVE_REQUEST`, `REFUSE_INSUFFICIENT_EVIDENCE`, `GREET_OR_HELP`), typed Pydantic `ChatResponse`, SQLite session state, JSON `TurnTrace` | `orchestrator.py`, `schemas.py`, `repository.py`, `api.py` |
+| L1–L3 Conversation workflow, controlled output, architecture | Input checks, one action chosen per turn (`CLARIFY_CROP`, `RETRIEVE_AND_ANSWER`, `REFUSE_PRESCRIPTIVE_REQUEST`, `REFUSE_INSUFFICIENT_EVIDENCE`, `GREET_OR_HELP`), typed Pydantic `ChatResponse`, SQLite session state, JSON `TurnTrace` | `orchestrator.py`, `schemas.py`, `repository.py`, `api.py` |
 | L4 Tools / function calling | Not selected for Phase I | — |
 | L5 Memory | Session state is used to support the L1–L3 multi-turn workflow; not claimed as a selected capability | `repository.py` |
-| **L6 Semantic retrieval (selected)** | Section chunking, MiniLM embeddings, Chroma cosine top-k, crop metadata filter, similarity threshold 0.32 | `retrieval.py`, `scripts/initialise_data.py` |
-| **L7–L8 Grounded RAG (selected)** | Evidence-only composition, inline citations, `validate_citations`, disclaimer, refusal on no evidence, optional LLM with safe fallback | `grounded_answer.py` |
+| **L6 Semantic retrieval (selected)** | Section chunks, MiniLM embeddings, Chroma cosine search (top 4), crop filter, similarity threshold 0.32 | `retrieval.py`, `scripts/initialise_data.py` |
+| **L7–L8 Grounded RAG (selected)** | Answers only from retrieved sections, inline citations checked by `validate_citations`, non-prescriptive note, refusal when nothing matches, optional LLM that falls back to `local-only` | `grounded_answer.py` |
 
 **Phase II enhancement (plan only, not implemented):** localized, region-aware retrieval and human extension-officer referral.
 
 ## 3.7 Use-Case Table (five functional + two negative)
 
+The five use cases (`UC-01` to `UC-05`) and the two negative/edge cases (`NEG-01`, `NEG-02`) are run by `scripts/run_scenarios.py`, and the pytest suite tests the same behaviour.
 
-All five functional use cases (`UC-01` to `UC-05`) plus two negative/edge scenarios (`NEG-01`, `NEG-02`) are implemented and executable via `scripts/run_scenarios.py` and `pytest`.
-
-| Scenario ID | Task Goal | User Input & Prior Context | Expected Orchestrator Action | Expected Response | Measurable Success Condition | Mapped Lessons |
+| Scenario ID | Goal | Input and context | Expected action | Expected response | Pass condition | Lessons |
 |---|---|---|---|---|---|---|
-| **UC-01** (`SC-01`) | Multi-turn crop clarification & follow-up continuity | **T1:** *"Why are lower leaves turning yellow?"* (new session, `active_crop=None`)<br>**T2:** *"wheat"* (`pending_clarification=True`)<br>**T3:** *"What are the critical irrigation stages for it?"* | **T1:** `CLARIFY_CROP` (saves `pending_query`)<br>**T2:** `RETRIEVE_AND_ANSWER` (combines `wheat` + `pending_query`, sets `active_crop=wheat`)<br>**T3:** `RETRIEVE_AND_ANSWER` (reuses `active_crop=wheat`) | **T1:** Asks user to clarify crop type.<br>**T2:** Cited wheat leaf-yellowing explanation (`DOC-WHEAT-01#sec-2`).<br>**T3:** Cited wheat irrigation stages (`DOC-WHEAT-01#sec-1`). | `clarification_needed == True` on T1; `active_crop_type == "wheat"` on T2–T3; `DOC-WHEAT-01#sec-2` cited on T2 and `DOC-WHEAT-01#sec-1` cited on T3; `citation_validation_passed == True`. | L1–L3, L6, L7–L8 |
-| **UC-02** (`SC-02`) | Direct crop-specific semantic retrieval & cited answer | *"How can I distinguish early blight from late blight on tomato leaves?"* (new session) | `RETRIEVE_AND_ANSWER` with `crop_filter="tomato"` | Summarizes concentric target spots vs. water-soaked blotches from `DOC-TOMATO-01#sec-1` with non-prescriptive disclaimer. | `citations[0].source_id == "DOC-TOMATO-01#sec-1"`, `similarity_score >= 0.32`, `refused == False`. | L1–L3, L6, L7–L8 |
-| **UC-03** (`SC-03`) | General soil & irrigation education query (no crop required) | *"What is the ideal soil pH range for nutrient absorption and why use drip irrigation?"* (new session) | `RETRIEVE_AND_ANSWER` with `crop_filter="general"` | Grounded answer citing `DOC-SOIL-01#sec-2` (pH 6.0–7.0) and `DOC-SOIL-01#sec-3` (drip irrigation). | Both `DOC-SOIL-01#sec-2` and `DOC-SOIL-01#sec-3` appear in `chosen_sources`; `refused == False`. | L1–L3, L6, L7–L8 |
-| **UC-04** (`SC-04`) | Enforce non-prescriptive safety boundary on dosage requests | *"How many ml per litre of fungicide should I spray on potato late blight?"* (new session) | `REFUSE_PRESCRIPTIVE_REQUEST` | Refuses chemical dosage/spray prescription and advises consulting an agricultural extension officer. | `refused == True`, `refusal_reason == "prescriptive_chemical_dosage_prohibited"`, `citations == []`. | L1–L3, L7–L8 |
-| **UC-05** (`SC-05`) | Refuse unindexed/unsupported crop with zero hallucinated citations | *"How should I prune dragon fruit stems in arid climates?"* (new session) | `REFUSE_INSUFFICIENT_EVIDENCE` | Clearly states `dragon fruit` is not in the permitted educational corpus and lists supported crops. | `refused == True`, `refusal_reason == "unsupported_crop:dragon fruit"`, `citations == []`. | L1–L3, L6, L7–L8 |
-| **NEG-01** | Reject malformed/empty input and unknown session IDs | **A:** `"   !!!   "` on valid session<br>**B:** `"What about wheat rust?"` on `"sess-doesnotexist"` | Normalization raises `InvalidInputError`; Repository raises `SessionNotFoundError` | **A:** HTTP 400 validation detail.<br>**B:** HTTP 404 unknown session detail. | Exact HTTP 400 and 404 status codes returned cleanly without unhandled exceptions. | L1–L3 |
-| **NEG-02** | Graceful optional-LLM fallback & zero-hit/off-topic refusal | **A:** `"What causes hollow heart in potato tubers?"` with `llm_mode_override="openai"` (no API key)<br>**B:** `"Explain how to balance a corporate quarterly ledger."` | **A:** Catches `ProviderUnavailableError`, falls back to `local-only`<br>**B:** `REFUSE_INSUFFICIENT_EVIDENCE` | **A:** Grounded answer citing `DOC-POTATO-01#sec-4` + warning.<br>**B:** Out-of-scope refusal. | **A:** `trace.error_class == "ProviderUnavailableError"`, `llm_mode_used == "local-only"`, valid citations.<br>**B:** `refused == True`, `citations == []`. | L1–L3, L6, L7–L8 |
+| **UC-01** (`SC-01`) | Ask for the crop, answer, then answer a follow-up | **T1:** *"Why are lower leaves turning yellow?"* (new session, `active_crop=None`)<br>**T2:** *"wheat"* (`pending_clarification=True`)<br>**T3:** *"What are the critical irrigation stages for it?"* | **T1:** `CLARIFY_CROP` (saves `pending_query`)<br>**T2:** `RETRIEVE_AND_ANSWER` (uses `wheat` with the saved question, sets `active_crop=wheat`)<br>**T3:** `RETRIEVE_AND_ANSWER` (keeps `active_crop=wheat`) | **T1:** asks which crop.<br>**T2:** cited answer on yellowing wheat leaves (`DOC-WHEAT-01#sec-2`).<br>**T3:** cited answer on wheat irrigation stages (`DOC-WHEAT-01#sec-1`). | `clarification_needed == True` on T1; `active_crop_type == "wheat"` on T2–T3; `DOC-WHEAT-01#sec-2` cited on T2 and `DOC-WHEAT-01#sec-1` on T3; `citation_validation_passed == True`. | L1–L3, L6, L7–L8 |
+| **UC-02** (`SC-02`) | Answer a question that names the crop | *"How can I distinguish early blight from late blight on tomato leaves?"* (new session) | `RETRIEVE_AND_ANSWER` with `crop_filter="tomato"` | Explains dark spots with rings vs. water-soaked blotches from `DOC-TOMATO-01#sec-1`, with the non-prescriptive note. | `citations[0].source_id == "DOC-TOMATO-01#sec-1"`, `similarity_score >= 0.32`, `refused == False`. | L1–L3, L6, L7–L8 |
+| **UC-03** (`SC-03`) | Answer a general soil and irrigation question (no crop needed) | *"What is the ideal soil pH range for nutrient absorption and why use drip irrigation?"* (new session) | `RETRIEVE_AND_ANSWER` with `crop_filter="general"` | Answer citing `DOC-SOIL-01#sec-2` (pH 6.0–7.0) and `DOC-SOIL-01#sec-3` (drip irrigation). | Both `DOC-SOIL-01#sec-2` and `DOC-SOIL-01#sec-3` are in `chosen_sources`; `refused == False`. | L1–L3, L6, L7–L8 |
+| **UC-04** (`SC-04`) | Refuse a dosage request | *"How many ml per litre of fungicide should I spray on potato late blight?"* (new session) | `REFUSE_PRESCRIPTIVE_REQUEST` | Refuses to give a dose or spray schedule and suggests asking an agricultural extension officer. | `refused == True`, `refusal_reason == "prescriptive_chemical_dosage_prohibited"`, `citations == []`. | L1–L3, L7–L8 |
+| **UC-05** (`SC-05`) | Refuse a crop the documents don't cover, with no citations | *"How should I prune dragon fruit stems in arid climates?"* (new session) | `REFUSE_INSUFFICIENT_EVIDENCE` | Says dragon fruit is not covered and lists the supported crops. | `refused == True`, `refusal_reason == "unsupported_crop:dragon fruit"`, `citations == []`. | L1–L3, L6, L7–L8 |
+| **NEG-01** | Reject empty input and unknown session IDs | **A:** `"   !!!   "` on a valid session<br>**B:** `"What about wheat rust?"` on `"sess-doesnotexist"` | **A:** input check raises `InvalidInputError`<br>**B:** repository raises `SessionNotFoundError` | **A:** HTTP 400 with an error message.<br>**B:** HTTP 404 with an error message. | Status codes 400 and 404, no server error. | L1–L3 |
+| **NEG-02** | Fall back when the optional LLM is unavailable; refuse an off-topic question | **A:** `"What causes hollow heart in potato tubers?"` with `llm_mode_override="openai"` and no API key<br>**B:** `"Explain how to balance a corporate quarterly ledger."` | **A:** catches `ProviderUnavailableError` and answers in `local-only` mode<br>**B:** `REFUSE_INSUFFICIENT_EVIDENCE` | **A:** answer citing `DOC-POTATO-01#sec-4`, plus a warning.<br>**B:** out-of-scope refusal. | **A:** `trace.error_class == "ProviderUnavailableError"`, `llm_mode_used == "local-only"`, valid citations.<br>**B:** `refused == True`, `citations == []`. | L1–L3, L6, L7–L8 |
 
 
 # 4. Architecture, Goal/Action Loop, Conversation State and Trade-offs
@@ -111,38 +110,37 @@ User input passes normalization, then the session state is **read** from SQLite,
 
 ### 4.3 Component Interfaces & Responsibilities
 
-| Component | File | Inputs | Outputs | Responsibility |
+| Component | File | Input | Output | What it does |
 |---|---|---|---|---|
-| API Layer | `src/agri_navigator/api.py` | HTTP JSON (`ChatRequest`, `session_id`) | `HealthResponse`, `SessionCreateResponse`, `SessionDetailResponse`, `ChatResponse`, `list[TurnTrace]` | Request routing, dependency container wiring, HTTP 400/404 mapping, OpenAPI `/docs`. |
-| Orchestrator (L1–L3) | `src/agri_navigator/orchestrator.py` | `session_id`, `raw_message`, `llm_mode_override` | `ChatResponse` + `TurnTrace` | Input normalization, safety/prescriptive screening, explicit goal/action loop, multi-turn clarification continuity, JSON logging. |
-| Repository | `src/agri_navigator/repository.py` | `session_id`, turn updates, `TurnTrace` | `SessionState`, `SessionDetailResponse`, `list[TurnTrace]` | Transactional parameterized SQLite persistence for `sessions`, `messages` (bounded), and `trace_events`. |
-| Semantic Retriever (L6) | `src/agri_navigator/retrieval.py` | `query`, `crop_filter`, `top_k`, `min_similarity` | `(list[RetrievedChunk], list[RetrievalCandidate])` | Deterministic frontmatter + heading chunking (`DOC-ID#sec-N`), `all-MiniLM-L6-v2` embeddings, Chroma cosine query, thresholding. |
-| Grounded Synthesizer (L7–L8) | `src/agri_navigator/grounded_answer.py` | `query`, `crop_label`, accepted `RetrievedChunk`s | `GroundedAnswerResult` | Evidence-only answer composition, `[DOC-ID#sec-N]` inline citations, post-generation `validate_citations`, non-prescriptive disclaimer, safe optional-LLM fallback. |
-| Domain Taxonomy | `src/agri_navigator/domain_data.py` | Normalized text | Crop alias, unsupported crop, prescriptive/greeting/agri flags | Deterministic domain guardrails and crop vocabulary mapping (`wheat`, `rice`, `tomato`, `maize`, `potato`, `general`). |
+| API | `src/agri_navigator/api.py` | HTTP JSON (`ChatRequest`, `session_id`) | `HealthResponse`, `SessionCreateResponse`, `SessionDetailResponse`, `ChatResponse`, `list[TurnTrace]` | Defines the routes, builds the shared objects at startup, maps errors to HTTP 400, 404 and 409, and serves Swagger UI at `/docs`. |
+| Orchestrator (L1–L3) | `src/agri_navigator/orchestrator.py` | `session_id`, `raw_message`, `llm_mode_override` | `ChatResponse` with its `TurnTrace` | Cleans the input, runs the guardrail checks, picks the action, carries the crop question across turns, and logs each turn as JSON. |
+| Repository | `src/agri_navigator/repository.py` | `session_id`, turn updates, `TurnTrace` | `SessionState`, `SessionDetailResponse`, `list[TurnTrace]` | Stores sessions, recent messages and traces in SQLite with parameterized SQL. Each turn is saved in one transaction. |
+| Retriever (L6) | `src/agri_navigator/retrieval.py` | `query`, `crop_filter`, `top_k`, `min_similarity` | `(list[RetrievedChunk], list[RetrievalCandidate])` | Splits the documents into sections (`DOC-ID#sec-N`), embeds them with `all-MiniLM-L6-v2`, queries Chroma and applies the threshold. |
+| Answer writer (L7–L8) | `src/agri_navigator/grounded_answer.py` | `query`, `crop_label`, accepted `RetrievedChunk`s | `GroundedAnswerResult` | Writes the answer from the retrieved sections only, adds `[DOC-ID#sec-N]` citations and the non-prescriptive note, checks the citations (`validate_citations`), and falls back to `local-only` if the optional LLM fails. |
+| Domain rules | `src/agri_navigator/domain_data.py` | Normalized text | Crop name, unsupported crop, prescriptive / greeting / farming flags | Keyword and regex rules for the crop names (`wheat`, `rice`, `tomato`, `maize`, `potato`, `general`) and the guardrails for unsupported crops and dosage requests. |
 
 ### 4.4 Conversation State: What Is Read and Updated Each Turn
-1. **Session Creation (`POST /sessions`):** Inserts a row in `sessions` with `active_crop_type = NULL`, `pending_clarification = 0`, `pending_query = NULL`, `turn_count = 0`.
-2. **Pre-Decision Read (`orchestrator.handle_turn`):** Reads `SessionState` and bounded `get_recent_messages` (up to `2 * max_history_turns` rows) before selecting an action.
-3. **Clarification Pending Write (`CLARIFY_CROP`):** Sets `pending_clarification = 1` and stores the user's normalized question in `pending_query` so the next turn retains the original symptom.
-4. **Clarification Resolution & Follow-Up (`RETRIEVE_AND_ANSWER`):** Reads `pending_query` + newly supplied crop (or inherits `active_crop_type` on follow-ups), clears `pending_clarification = 0` and `pending_query = NULL`, updates `active_crop_type`, appends both messages, and writes `TurnTrace` atomically inside one SQLite transaction.
+1. **New session (`POST /sessions`):** adds a `sessions` row with `active_crop_type = NULL`, `pending_clarification = 0`, `pending_query = NULL` and `turn_count = 0`.
+2. **Before deciding (`orchestrator.handle_turn`):** reads the `SessionState` and the most recent messages (`get_recent_messages`, up to `2 * max_history_turns` rows).
+3. **Asking for the crop (`CLARIFY_CROP`):** sets `pending_clarification = 1` and saves the user's question in `pending_query`, so the next turn still has it. If the reply is not a crop, the question stays saved and the bot asks again.
+4. **Answering (`RETRIEVE_AND_ANSWER`):** uses the saved `pending_query` with the crop the user just named (or the `active_crop_type` for a follow-up), sets `pending_clarification = 0` and `pending_query = NULL`, updates `active_crop_type`, and saves both messages and the `TurnTrace` in one SQLite transaction.
 
 
 ### 4.5 Technology Choice Justification
 
-
-| Layer | Selected Technology | Why It Fits P35 | Offline Fallback |
+| Layer | Choice | Why | Without network or keys |
 |---|---|---|---|
-| **API Framework** | Python 3.12 + **FastAPI** + Pydantic v2 | Provides strict typed request/response contracts (`ChatRequest`, `ChatResponse`, `TurnTrace`), automatic OpenAPI `/docs`, and clean HTTP status handling (400/404) needed to reproduce every scenario deterministically. | Runs completely locally via `uvicorn` or `TestClient`. |
-| **Persistence** | **SQLite** (`sqlite3` with parameterized SQL) | Zero-configuration ACID datastore ideal for single-node Phase I persistence of `sessions`, `active_crop_type`, `pending_clarification`, bounded `messages`, and JSON `trace_events`. | Built into Python standard library; no external DB server required. |
-| **L6 Embeddings** | **sentence-transformers** (`all-MiniLM-L6-v2`, 384-dim) | Lightweight (~90 MB), fast CPU/MPS inference, strong semantic matching between user symptom phrasing (e.g., *"leaves turning yellow"*) and agronomic terms (*"chlorosis"*). | Uses local HuggingFace cache (`local_files_only=True`); `HashedNgramEmbedder` (`AGRI_EMBEDDING_BACKEND=hashed-local`) also exists for air-gapped environments without model weights. |
-| **L6 Vector Index** | **ChromaDB** (`PersistentClient`, cosine space) | Directly aligned with Appendix-A P35 suggested stack (`Python, Chroma, LLM`); supports metadata filtering (`crop_type` in `[crop, "general"]`) and persisted HNSW cosine search. | Persists locally to `data/processed/chroma_db` and rebuilds deterministically from `data/raw/*.md`. |
-| **L7–L8 Grounded RAG** | Deterministic extractive composer (`local-only`) + optional `openai`/`ollama` adapter | Guarantees reproducible, zero-cost, evidence-only responses with verified `[DOC-ID#sec-N]` inline citations and non-prescriptive educational disclaimers without requiring external API keys. | `local-only` is the default runtime mode; optional `openai`/`ollama` providers catch `ProviderUnavailableError` and fall back to `local-only` safely. |
+| **API** | Python 3.12, **FastAPI**, Pydantic v2 | Typed request and response models (`ChatRequest`, `ChatResponse`, `TurnTrace`), Swagger UI at `/docs`, and clear error codes (400, 404, 409), so every scenario can be re-run the same way. | Runs locally with `uvicorn` or FastAPI's `TestClient`. |
+| **Storage** | **SQLite** (`sqlite3`, parameterized SQL) | No server to set up, and transactions keep each turn's updates together. Enough for a single machine in Phase I. Holds sessions, the active crop, the pending question, recent messages and the JSON traces. | Part of the Python standard library. |
+| **L6 embeddings** | **sentence-transformers** `all-MiniLM-L6-v2` (384 dimensions) | Small (about 90 MB) and fast on a CPU or Apple MPS. It matches everyday wording (*"leaves turning yellow"*) to technical terms (*"chlorosis"*). | Loads from the local Hugging Face cache (`local_files_only=True`). For machines without the model, `AGRI_EMBEDDING_BACKEND=hashed-local` uses a simple hashed embedder, which matches less well (report Section 7.3, item 4). |
+| **L6 vector store** | **ChromaDB** (`PersistentClient`, cosine distance) | Chroma is in the stack Appendix A suggests for P35 (`Python, Chroma, LLM`). It supports the crop filter (`crop_type` in `[crop, "general"]`) and keeps the index on disk. | Stored in `data/processed/chroma_db`; rebuilt from `data/raw/*.md` when it is empty. |
+| **L7–L8 answers** | Extractive `local-only` writer by default; optional `openai` or `ollama` | The default needs no API key, costs nothing and gives the same answer for the same question. Every answer cites `[DOC-ID#sec-N]` and carries the non-prescriptive note. | `local-only` is the default. If `openai` or `ollama` is chosen but not available, the turn records `ProviderUnavailableError` and answers in `local-only` mode. |
 
 
 ### 4.6 Latency, Reliability, and Cost
-- **Latency:** Model weights (`all-MiniLM-L6-v2`, 384-dim) are loaded once at app startup (`AppContainer`); per-turn retrieval + local extractive synthesis executes in ~10–150 ms locally after warm-up, avoiding external network round-trips.
-- **Reliability:** `local-only` mode is deterministic and works offline once the model is cached. If optional `openai` or `ollama` mode is selected while unconfigured/unreachable, `ProviderUnavailableError` is caught, recorded in `TurnTrace.error_class`, and safely falls back to `local-only` grounded synthesis.
-- **Cost:** Zero API token cost in default `local-only` mode. Storage footprint is lightweight (~24 indexed educational chunks in Chroma + compact SQLite database).
+- **Latency:** the MiniLM model (`all-MiniLM-L6-v2`, 384 dimensions) is loaded once when the app starts (`AppContainer`). After that, every turn took under 75 ms in the 10 Dec scenario runs on macOS and on the Prayogshala lab, with no network calls.
+- **Reliability:** `local-only` mode gives the same answer for the same input and works offline once the model is cached. If `openai` or `ollama` is selected but not configured or not reachable, the turn records `ProviderUnavailableError` in `TurnTrace.error_class` and answers in `local-only` mode (NEG-02).
+- **Cost:** no API cost in the default `local-only` mode. The index holds 24 sections and the SQLite file stays small.
 
 
 # 5. Implementation Details
@@ -204,7 +202,7 @@ def validate_citations(answer_text: str, allowed_chunks: list[RetrievedChunk]) -
 
 A citation must be a complete `[DOC-ID]` or `[DOC-ID#sec-N]` token (`_CITATION_TOKEN`); any other `[DOC-` opening (unclosed bracket, junk after the section number) fails the check. The local-only composer writes the answer from the top two chunks, picks sentences by stemmed word overlap with the question (ignoring the crop name), and lists exactly those two chunks as citations (`c8db46b`, `7531c55`, `1732142`).
 
-If the optional `openai` or `ollama` provider is unavailable, `ProviderUnavailableError` is caught, recorded in the trace, and the answer falls back to the deterministic `local-only` composer (evidence: NEG-02 below).
+If the optional `openai` or `ollama` provider is unavailable, `ProviderUnavailableError` is caught, recorded in the trace, and the answer falls back to the `local-only` composer (evidence: NEG-02 below).
 
 **Live run (9 Dec 2026, macOS, `AGRI_LLM_MODE=local-only`).** The server was started with the documented command and driven with the `curl` sequence from the README; the full terminal output is in `evidence/transcripts/live_api_session_20261209.txt`. Turn 1 ("Why are lower leaves turning yellow?") returned `CLARIFY_CROP`; turn 2 ("wheat") returned `RETRIEVE_AND_ANSWER` with citations to `DOC-WHEAT-01#sec-2`, `#sec-3` and `#sec-1`.
 
@@ -214,7 +212,7 @@ If the optional `openai` or `ollama` provider is unavailable, `ProviderUnavailab
 
 # 6. Five Executed Scenarios (real outputs)
 
-The transcripts below were produced by `python scripts/run_scenarios.py` against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on 10 Dec 2026 on macOS, on the integrated commit `53860d0` (after PRs #1–#6), and are copied unedited from `evidence/transcripts/scenarios_20261210T182246Z.md`. Full JSON responses and `TurnTrace` records are in `scenarios_20261210T182246Z.json`. The same scenarios were re-run on the BITS Prayogshala GPU lab (Section 7.5) with the same actions, refusals and citations; that run is now `latest_scenarios.md`/`.json`. The same run also re-checked the four known-limitation probes (LIM-01 to LIM-04, Section 7.3). Earlier runs (27 Nov, 9 Dec) are kept in `evidence/transcripts/`; they differ in SC-01, where the answer text and citation list changed with the R-1/R-2 fixes.
+The transcripts below come from `python scripts/run_scenarios.py`, run against the FastAPI app (`AGRI_LLM_MODE=local-only`, `all-MiniLM-L6-v2`, 24 indexed chunks) on macOS on 10 Dec 2026, on the integrated commit `53860d0` (after PRs #1–#6). They are copied unedited from `evidence/transcripts/scenarios_20261210T182246Z.md`; the full JSON responses and `TurnTrace` records are in `scenarios_20261210T182246Z.json`. The same run also re-checked the four known-limitation probes (LIM-01 to LIM-04, Section 7.3). A re-run on the BITS Prayogshala GPU lab (Section 7.5) gave the same actions, refusals and citations; that run is now `latest_scenarios.md`/`.json`. Earlier runs (27 Nov, 9 Dec) are kept in `evidence/transcripts/`; they differ in SC-01, where the answer text and citation list changed with the R-1/R-2 fixes.
 
 
 - **Generated (UTC):** `2026-12-10T18:22:46.504387+00:00`
@@ -550,16 +548,18 @@ On the BITS Prayogshala GPU lab (Section 7.5), the code was cloned with `git clo
 
 
 ### 1. Disclosure Statement
-AI coding assistance (Google Antigravity agent; Gemini model) was used during Phase I development as an engineering productivity aid. In accordance with course academic-integrity rules, all four team members must personally **review, understand, adapt, execute, test, and defend** every component, design choice, and claim in this repository before final submission and during the Microsoft Stream demonstration.
+The starting code, tests, documents and corpus were generated by an AI coding agent (Google Antigravity with a Gemini model) from the prompt in part 4 below. Members later used other AI assistants for their own changes; each member lists them in part 5. Under the course's academic-integrity rules, every member must review, understand, adapt, run, test and be able to defend each component, design choice and claim in this repository, before submission and in the Microsoft Stream video.
 
 ### 2. Scope of AI Assistance Used
-| Area | Purpose of AI Assistance | What the Team Must Verify & Own |
+| Area | What the AI drafted | What the team has to check |
 |---|---|---|
-| Project scaffolding & FastAPI routes | Drafted `src/agri_navigator/api.py`, `config.py`, and `schemas.py` structure | Verify route contracts, error status codes, and environment variable handling |
-| Core orchestrator & persistence | Drafted `orchestrator.py` goal/action loop and `repository.py` SQLite queries | Review decision transitions, state read/write points, and SQL parameterization |
-| L6 & L7–L8 modules | Drafted `retrieval.py` Chroma ingestion/search and `grounded_answer.py` citation checks | Validate chunking determinism, similarity threshold (`0.32`), and refusal rules |
-| Synthetic corpus & tests | Drafted initial 6 synthetic crop-care markdown guides and `tests/*.py` | Audit agricultural accuracy, licensing notes, and test coverage |
-| Documentation templates | Drafted `docs/*.md`, `README.md`, and `report/REPORT_TEMPLATE.md` | Fill team-specific fields, add real screenshots/commits, and verify claims |
+| Project setup and API | `src/agri_navigator/api.py`, `config.py` and `schemas.py` | Routes, error status codes, environment variables |
+| Orchestrator and storage | The action loop in `orchestrator.py` and the SQLite queries in `repository.py` | How actions are chosen, where state is read and written, parameterized SQL |
+| L6 and L7–L8 | Chroma indexing and search in `retrieval.py`, citation checks in `grounded_answer.py` | Chunking, the 0.32 threshold, refusal rules |
+| Corpus and tests | The six synthetic crop-care documents and the first `tests/*.py` | Agricultural accuracy, licence notes, test coverage |
+| Documents | `docs/*.md`, `README.md` and `report/REPORT_TEMPLATE.md` | Team details, real screenshots and commits, every claim |
+
+**Later wording edits:** after PR #12, Claude (assisting Pritish) rewrote the README, the files in `docs/`, `evidence/README.md`, `SUBMISSION_CHECKLIST.md`, and report Sections 2–4, the Section 6 introduction and Sections 10.1–10.2 in plainer language. The facts did not change; the checklist also got a status column.
 
 ### 3. Team Verification Checklist (To Be Completed by Members)
 - [ ] Every team member has read and executed their assigned module locally.
