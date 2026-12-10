@@ -36,7 +36,7 @@ A context-aware, local-first FastAPI conversational assistant that retrieves edu
 ├── scripts/
 │   ├── initialise_data.py   # Deterministic SQLite + Chroma initialization
 │   └── run_scenarios.py     # Executes SC-01..SC-05 and NEG-01..NEG-02
-├── tests/                   # Deterministic pytest suite (20 tests)
+├── tests/                   # Deterministic pytest suite (82 tests)
 ├── evidence/                # Real generated transcripts & pytest logs
 ├── docs/                    # Scope, architecture, use cases, tech choices, provenance, AI disclosure
 └── report/                  # Phase I report (Markdown source + PDF), figures, template
