@@ -422,41 +422,20 @@ The transcripts below were produced by `python scripts/run_scenarios.py` against
 
 ## 7.2 Automated Test Suite
 
-20 pytest tests cover the API, orchestrator, retrieval/RAG, state continuity and negative cases. Log from the re-run on 9 Dec 2026 on macOS (`evidence/test-results/pytest_results.txt`); `ruff check src tests scripts` also passed:
+The final integrated run on commit `53860d0` (after merging PRs #1–#6) passed **82 tests** on macOS with the `all-MiniLM-L6-v2` embedder, and `ruff check src tests scripts` passed. Full log: `evidence/test-results/pytest_results_integrated_20261210.txt`.
 
-```text
-============================= test session starts ==============================
-platform darwin -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /Users/abhinavmandloi/Documents/Sem3Projects/Conversational AI Assingment 1/.venv/bin/python
-cachedir: .pytest_cache
-rootdir: /Users/abhinavmandloi/Documents/Sem3Projects/Conversational AI Assingment 1
-configfile: pyproject.toml
-testpaths: tests
-plugins: anyio-4.16.0
-collecting ... collected 20 items
+| Test file | Tests | Covers |
+|---|---|---|
+| `tests/test_api.py` | 11 | `/health`, `/docs`, session lifecycle, traces, startup initialisation, invalid payloads, HTTP 409 after exhausted session retries |
+| `tests/test_config.py` | 6 | settings overrides and environment handling |
+| `tests/test_negative_cases.py` | 5 | input validation, insufficient evidence, provider fallback, out-of-scope and paraphrased dosage refusals |
+| `tests/test_orchestrator.py` | 40 | input normalisation, greeting, guardrail rules (crop context, prescriptive requests) |
+| `tests/test_repository.py` | 6 | persistence across restart, isolation, atomic rollback, stale-write protection |
+| `tests/test_retrieval_and_rag.py` | 9 | chunking, crop-filtered retrieval, threshold, citation validation (incl. malformed tokens), sentence selection and citation list |
+| `tests/test_state_continuity.py` | 5 | clarification flow, kept pending question after a non-crop reply, bounded history, turn retry |
+| **Total** | **82** | |
 
-tests/test_api.py::test_health_and_docs_endpoints PASSED                 [  5%]
-tests/test_api.py::test_session_lifecycle_chat_and_traces PASSED         [ 10%]
-tests/test_negative_cases.py::test_api_rejects_empty_input_and_unknown_session PASSED [ 15%]
-tests/test_negative_cases.py::test_insufficient_retrieval_evidence_triggers_refusal PASSED [ 20%]
-tests/test_negative_cases.py::test_unavailable_optional_llm_falls_back_safely PASSED [ 25%]
-tests/test_negative_cases.py::test_out_of_scope_and_unsupported_crop_refusals PASSED [ 30%]
-tests/test_orchestrator.py::test_normalize_user_input_collapses_whitespace_and_control_chars PASSED [ 35%]
-tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[] PASSED [ 40%]
-tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[   ] PASSED [ 45%]
-tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[\n\t] PASSED [ 50%]
-tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[!!!???] PASSED [ 55%]
-tests/test_orchestrator.py::test_normalize_user_input_rejects_empty_or_punctuation_only[---] PASSED [ 60%]
-tests/test_orchestrator.py::test_orchestrator_greeting_and_direct_crop_query PASSED [ 65%]
-tests/test_orchestrator.py::test_orchestrator_prescriptive_request_is_refused PASSED [ 70%]
-tests/test_retrieval_and_rag.py::test_deterministic_chunking_produces_stable_ids PASSED [ 75%]
-tests/test_retrieval_and_rag.py::test_semantic_retrieval_returns_relevant_section_with_crop_filter PASSED [ 80%]
-tests/test_retrieval_and_rag.py::test_semantic_retrieval_score_threshold_rejects_unrelated_query PASSED [ 85%]
-tests/test_retrieval_and_rag.py::test_citation_validator_rejects_missing_or_hallucinated_citations PASSED [ 90%]
-tests/test_state_continuity.py::test_clarification_flow_preserves_pending_query_and_resolves_on_crop_reply PASSED [ 95%]
-tests/test_state_continuity.py::test_bounded_message_history_and_trace_persistence PASSED [100%]
-
-============================== 20 passed in 1.93s ==============================
-```
+Earlier runs are kept for traceability: 20 tests on 9 Dec (`pytest_results.txt`), 34 after Ravi's API/config work (`ravi_api_config_pytest.txt`), and Pritish's macOS run (`pytest_results_pritish_macos.txt`).
 
 ## 7.3 Observed Limitations and Failure Modes
 
@@ -467,7 +446,8 @@ tests/test_state_continuity.py::test_bounded_message_history_and_trace_persisten
 5. **First run needs the model download.** The pytest fixtures load `all-MiniLM-L6-v2` directly; on a machine with no network and no cached model, 7 of the 20 tests error at setup (observed in the same 7 Dec re-run, where the other 13 passed and `ruff check` passed).
 
 6. **Guardrail rules still have edges (observed).** After the guardrail fix (Section 7.4), "How much pesticide does IPM save?" is refused as a dosage request (false positive), "Is barley yellow dwarf a risk for my wheat crop?" is refused because *barley* is an unindexed crop, and "Compare tomato and potato late blight" retrieves for tomato only (one crop per turn).
-7. **Extractive answer can miss the key sentence (observed).** In SC-01 turn 3 the answer to "critical irrigation stages" omits the crown-root-initiation sentence, because sentence selection uses exact word overlap ("stages" vs "stage"). Details in `docs/reviews/pritish_review_retrieval_grounded_answer.md` (R-1).
+7. **Extractive answer could miss the key sentence (observed, fixed).** SC-01 turn 3 used to omit the crown-root-initiation sentence because sentence selection used exact word overlap ("stages" vs "stage") and counted the crop prefix. Fixed in `c8db46b` and `1732142` (review R-1); the cited list now matches the chunks shown (R-2). **Still open (R-3, Phase II):** the second bullet can be off-topic, e.g. the leaf-yellowing section (score 0.505) under the irrigation answer.
+8. **Fixed after the integrated review of `d2dd90d`:** exhausted session-conflict retries now return HTTP 409 instead of 500; malformed citation tokens such as `[DOC-WHEAT-01#sec-999junk]` are rejected; a non-crop reply to the crop question keeps the original question (LIM-03); LIM-02 is refused. LIM-01 (a yield question refused as a dosage request) and LIM-04 (multi-crop comparison answers one crop) remain open.
 
 ## 7.4 Guardrail Probes: Failures Found and Fixed
 

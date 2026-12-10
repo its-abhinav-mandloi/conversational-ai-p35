@@ -28,7 +28,7 @@ the supplied LMS instructions.
 ## Available evidence
 
 - L1–L3 workflow, L6 semantic retrieval, L7–L8 grounded RAG with citation validation and refusals (`src/agri_navigator/`).
-- Original run: 20 passing tests on 9 Dec (`evidence/test-results/pytest_results.txt`). The assisted verification run on 10 Dec passed 34 tests; see `evidence/test-results/ravi_api_config_pytest.txt`. Ruff also passed.
+- Integrated run on `53860d0` after merging PRs #1–#6: **82 passed** with MiniLM on macOS, Ruff passed (`evidence/test-results/pytest_results_integrated_20261210.txt`). Earlier runs: 20 (9 Dec, `pytest_results.txt`), 34 (Ravi, `ravi_api_config_pytest.txt`), 75 (after PRs #1–#4, Pritish).
 - Five scenarios plus two negative scenarios executed with real outputs (`evidence/transcripts/`), re-run on 9 Dec 2026 with identical actions, answers and citations.
 - Live API run evidence: `evidence/transcripts/live_api_session_20261209.txt`, Swagger UI and trace screenshots in `report/figures/`.
 - Architecture and data-flow diagrams, scope, use cases, technology choices, data provenance, AI-use disclosure (`docs/`).
