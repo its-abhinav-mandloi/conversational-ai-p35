@@ -80,8 +80,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.1.0",
         lifespan=lifespan,
     )
-    # Initialize eagerly as well so TestClient without context manager or direct usage works.
-    application.state.container = AppContainer(effective_settings)
 
     def get_container(request: Request) -> AppContainer:
         return request.app.state.container

@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import pytest
+from fastapi.testclient import TestClient
+
+from agri_navigator.api import create_app
+
 
 def test_health_and_docs_endpoints(api_client) -> None:
     health_resp = api_client.get("/health")
@@ -49,3 +54,61 @@ def test_session_lifecycle_chat_and_traces(api_client) -> None:
     traces = traces_resp.json()
     assert len(traces) == 1
     assert traces[0]["selected_action"] == "RETRIEVE_AND_ANSWER"
+
+
+def test_app_initializes_storage_only_at_startup(test_settings):
+    app = create_app(test_settings)
+    assert not hasattr(app.state, "container")
+    assert not test_settings.sqlite_path.exists()
+    assert not test_settings.chroma_dir.exists()
+    with TestClient(app) as client:
+        assert client.get("/health").json()["status"] == "ok"
+        assert test_settings.sqlite_path.exists()
+        assert app.state.container.repository.db_path == test_settings.sqlite_path
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {},
+        {"message": "hello"},
+        {"message": None},
+        {"message": "x" * 2001},
+        {"message": "hello", "llm_mode_override": "unsupported"},
+    ],
+)
+def test_invalid_chat_payload_does_not_change_session(api_client, payload):
+    session_id = api_client.post("/sessions").json()["session_id"]
+    before = api_client.get(f"/sessions/{session_id}").json()
+    body = {"session_id": session_id, **payload}
+    if payload == {"message": "hello"}:
+        body.pop("session_id")
+    response = api_client.post("/chat", json=body)
+    assert response.status_code == 422
+    assert response.json()["detail"]
+    assert api_client.get(f"/sessions/{session_id}").json() == before
+    assert api_client.get(f"/sessions/{session_id}/traces").json() == []
+
+
+def test_unknown_session_traces_return_404(api_client):
+    response = api_client.get("/sessions/sess-does-not-exist/traces")
+    assert response.status_code == 404
+    assert "Unknown session_id" in response.json()["detail"]
+
+
+def test_rejected_turn_preserves_pending_clarification(api_client):
+    session_id = api_client.post("/sessions").json()["session_id"]
+    response = api_client.post(
+        "/chat",
+        json={
+            "session_id": session_id,
+            "message": "Why are lower leaves turning yellow?",
+        },
+    )
+    assert response.json()["action"] == "CLARIFY_CROP"
+    before = api_client.get(f"/sessions/{session_id}").json()
+    traces = api_client.get(f"/sessions/{session_id}/traces").json()
+    rejected = api_client.post("/chat", json={"session_id": session_id, "message": "   "})
+    assert rejected.status_code == 400
+    assert api_client.get(f"/sessions/{session_id}").json() == before
+    assert api_client.get(f"/sessions/{session_id}/traces").json() == traces
