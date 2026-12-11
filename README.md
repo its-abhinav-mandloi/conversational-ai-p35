@@ -136,7 +136,7 @@ ruff check src tests scripts
 ---
 
 ## 8. Before submitting
-All four members have committed their parts under their own Git identity (see [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)). What is still open is listed in [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md): mainly the 12–20 minute group video on Microsoft Stream (timestamps in report Section 8, link in [`STREAM_LINK.txt`](STREAM_LINK.txt) and report Section 9), the final PDF rebuild and tag, and the single ZIP for the LMS.
+All four members have committed their parts under their own Git identity (see [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md)). The group video is on Microsoft Stream (link in [`STREAM_LINK.txt`](STREAM_LINK.txt) and report Section 9; each member's timestamps in report Section 8). What is still open is listed in [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md).
 
 ---
 

@@ -1,9 +1,8 @@
 # Phase I Submission Checklist — Group_92 (P35)
 
-Code, tests, evidence, commits and declarations are in place. Still open: the group
-video (with its timestamps and Stream link), Ravi's and Siddarth's cross-module review
-notes, boxes 1 and 3 of the checklist in report Section 10.3, the final PDF rebuild and
-tag, and the ZIP upload.
+Code, tests, evidence, commits, declarations, the group video, its timestamps and the
+Stream link are in place. Still open: Ravi's and Siddarth's cross-module review notes,
+boxes 1 and 3 of the checklist in report Section 10.3, and the ZIP upload to the LMS.
 
 **Submit one ZIP to the LMS.** It must contain the final PDF and all supporting
 material. Uploading only the PDF or uploading the files separately does not meet
@@ -18,12 +17,12 @@ the supplied LMS instructions.
 | 3 | Review, adapt/extend and commit your assigned component under your own identity | All four | `CONTRIBUTIONS.md` matrix | Done |
 | 4 | Do the cross-module review (PR review or review notes) | All four | `CONTRIBUTIONS.md`, report §8 | Pritish and Abhinav done; Ravi and Siddarth open |
 | 5 | Choose the group coordinator | Team | Report §1 cover table | Done (Abhinav Mandloi) |
-| 6 | Record the 12–20 min Microsoft Stream demo, every member presenting their part; set faculty viewing permission | Team | `STREAM_LINK.txt`, report §9 | Open |
-| 7 | Fill commit IDs, "technical challenge resolved" and video timestamps | Each member | `CONTRIBUTIONS.md`, report §8 | Commit IDs and challenges done; timestamps open |
+| 6 | Record the 12–20 min Microsoft Stream demo, every member presenting their part; set faculty viewing permission | Team | `STREAM_LINK.txt`, report §9 | Done: `Group_92_A1_PhaseI_P35_Demo.MP4` in Abhinav's BITS OneDrive; the link opens for another BITS account |
+| 7 | Fill commit IDs, "technical challenge resolved" and video timestamps | Each member | `CONTRIBUTIONS.md`, report §8 | Done |
 | 8 | Write and sign your individual AI-use declaration | Each member | `docs/ai_use_disclosure.md`, report §10.5 | Done (all four) |
 | 9 | Fill "Manual verification and changes by the team" and tick the team verification checklist | Team | report §10.3–10.4 | Manual verification done (all four); checklist boxes 1 and 3 open |
 | 10 | Sign the individual contribution declaration | Each member | `CONTRIBUTIONS.md` | Done (all four) |
-| 11 | Rebuild the PDF after the edits, move the `assignment-1` tag to the final commit, and include `Group_92_A1_PhaseI_Report.pdf` in the final ZIP | Abhinav | see "Rebuilding the PDF" | Open (final step) |
+| 11 | Rebuild the PDF after the edits, move the `assignment-1` tag to the final commit, and include `Group_92_A1_PhaseI_Report.pdf` in the final ZIP | Abhinav | see "Rebuilding the PDF" | PDF rebuilt with the timestamps and link; tag moves after the merge |
 | 12 | Package the final files into one ZIP, extract and check it, then upload that ZIP to the LMS and verify the receipt | Coordinator | See "Final ZIP" below | Open |
 
 ## Available evidence

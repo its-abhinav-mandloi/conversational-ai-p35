@@ -13,7 +13,7 @@ This folder holds output from real runs of the code. The files the team edits by
 - `evidence/prayogshala/`: run of the tagged code (`2ac68b8`) on the BITS Prayogshala GPU lab (NVIDIA A40) on 10 Dec 2026: `pytest -v` (82 passed), `run_scenarios.py` (`evidence/transcripts/scenarios_20261210T192157Z.*`, now also `latest_scenarios.*`), `probe_guardrails.py --label prayogshala` (12/12) and a live API session, plus the notebook with all outputs; see `evidence/prayogshala/README.md` and report Section 7.5. Screenshots: `report/figures/prayogshala_*`.
 
 ## Files the team edits
-- `report/Group_92_A1_PhaseI_Report.md` — the Phase I report; the remaining `TODO` items (video timestamps, Stream link) are listed in `SUBMISSION_CHECKLIST.md`.
+- `report/Group_92_A1_PhaseI_Report.md` — the Phase I report, with each member's video timestamps (Section 8) and the Stream link (Section 9).
 - `report/REPORT_TEMPLATE.md` — the original 10-section report template (kept for reference).
 - `CONTRIBUTIONS.md` — who owns what, commit IDs and the signed contribution declarations.
-- `STREAM_LINK.txt` — the Microsoft Stream link (still a placeholder until the video is uploaded).
+- `STREAM_LINK.txt` — the Microsoft Stream link to the group video.

@@ -1,5 +1,8 @@
-# Microsoft Stream Video Demonstration Link
-# Replace the placeholder below after recording and uploading the 12-20 minute
-# group demonstration to Microsoft Stream (with faculty viewing permissions verified).
+# Microsoft Stream video demonstration - Group 92 (P35 Agricultural Knowledge Navigator)
+# BITS OneDrive folder holding the group recording Group_92_A1_PhaseI_P35_Demo.MP4 (28:26).
+# Opening the video plays it in Microsoft Stream. Sign in with a BITS Pilani account.
+#
+# Presenters: Abhinav 00:00-10:52 and 26:31-28:26, Ravi 10:52-16:31,
+#             Pritish 16:31-22:40, Siddarth 22:40-26:31
 
-STREAM_URL=https://web.microsoftstream.com/video/<REPLACE-WITH-ACTUAL-GROUP-92-STREAM-URL>
+STREAM_URL=https://wilpbitspilaniacin0-my.sharepoint.com/:f:/g/personal/2025aa05473_wilp_bits-pilani_ac_in/IgCxbUP7DUr6QL-JTiQb0N2AAecqkchUj_rAL6VVKuImcaY?e=2HJjd7
